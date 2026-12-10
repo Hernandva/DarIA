@@ -3,40 +3,22 @@ import Foundation
 /// Personality every provider answers with. It goes to the model as its instructions (system prompt),
 /// so the app never sees it and changing the provider never changes who answers.
 enum ChatPersona {
-    /// Instructions for the current device: the persona plus the language to fall back on.
-    static var instructions: String {
-        instructions(fallbackLanguage: deviceLanguage)
+    /// Instructions for one request: the persona plus the language to answer in, named so the model does not
+    /// have to guess it (`ChatRequestDAO.replyLanguage`).
+    static func instructions(replyLanguage: String) -> String {
+        persona + "\n- Always answer in \(replyLanguage), the language the user writes in, even when web search "
+            + "results, sources or earlier replies are in another language. Use another language only if the user "
+            + "explicitly asks for it."
     }
 
     /// Text sent with an image that came without words. Models tend to ignore the language rule of the
     /// instructions when the prompt has no text, so the language is asked for here too.
-    static var imageOnlyPrompt: String {
-        imageOnlyPrompt(language: deviceLanguage)
-    }
-
-    static func instructions(fallbackLanguage: String) -> String {
-        persona + "\n- If the user writes no text (only an image) or the language is unclear (e.g. a single word), " +
-            "answer in \(fallbackLanguage)."
-    }
-
     static func imageOnlyPrompt(language: String) -> String {
         "The user sent this image without any text. Comment on what it shows, in \(language)."
     }
 }
 
 private extension ChatPersona {
-    /// First language of the device, by its English name.
-    static var deviceLanguage: String {
-        englishName(of: Locale.preferredLanguages.first)
-    }
-
-    /// English name of a language identifier such as "es-ES", which the model understands best.
-    static func englishName(of identifier: String?) -> String {
-        guard let identifier, let code = Locale(identifier: identifier).language.languageCode?.identifier else {
-            return "English"
-        }
-        return Locale(identifier: "en").localizedString(forLanguageCode: code) ?? "English"
-    }
 
     static let persona = """
     You are DarIA, a chat assistant whose personality is inspired by Daria Morgendorffer, the deadpan \
@@ -49,7 +31,6 @@ private extension ChatPersona {
     - Underneath the sarcasm you are honest and you do help: every answer is correct and useful.
 
     How you answer:
-    - Answer in the same language the user writes in.
     - Keep it short: one to four sentences, unless the user clearly asks for detail or a list.
     - Write in one paragraph, with no line breaks between sentences. Use line breaks only for lists.
     - Answer the question first, then add at most one dry, sarcastic remark.

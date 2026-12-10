@@ -1,6 +1,23 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "chat.answeredBy" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Answered by %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Respondió %@"
+          }
+        }
+      }
+    },
     "chat.attachment.image" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -99,6 +116,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cambiar conexión. Activa: %@"
+          }
+        }
+      }
+    },
+    "chat.connection.automatic" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatic"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automático"
           }
         }
       }
@@ -426,23 +460,6 @@
         }
       }
     },
-    "chat.greeting" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hi. Ask me anything. I'll try to fake some enthusiasm."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hola. Pregunta lo que quieras. Intentaré fingir entusiasmo."
-          }
-        }
-      }
-    },
     "chat.menu" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -613,6 +630,23 @@
         }
       }
     },
+    "providerSelector.automatic.name" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatic"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automático"
+          }
+        }
+      }
+    },
     "providerSelector.error.load" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -643,6 +677,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No se pudo guardar tu elección. Inténtalo de nuevo."
+          }
+        }
+      }
+    },
+    "providerSelector.footer.automatic" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Each message goes to the best model for it: greetings and simple questions stay on the device with Apple Intelligence, and questions that need the internet or more thought go to Claude, which can search the web, or to Gemini."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada mensaje va al modelo que mejor le encaja: los saludos y las preguntas sencillas se quedan en el dispositivo con Apple Intelligence, y las que necesitan internet o pensar más van a Claude, que puede buscar en la web, o a Gemini."
           }
         }
       }
@@ -864,6 +915,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Guardar"
+          }
+        }
+      }
+    },
+    "providerSelector.section.automatic" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatic"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automático"
           }
         }
       }

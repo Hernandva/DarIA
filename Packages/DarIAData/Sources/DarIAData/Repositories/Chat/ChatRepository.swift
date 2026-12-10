@@ -5,6 +5,10 @@ public protocol ChatRepositoryProtocol: Sendable {
     /// Returns the reply of `request.provider` to the last message of the conversation.
     /// Throws `ChatRepositoryError` when the provider is unknown, unavailable or cannot answer.
     func send(_ request: some ChatRequestProtocol) async throws -> any ChatResponseProtocol
+    /// Reads what the last message of `messages` asks for, with the on-device model of Apple Intelligence, so the
+    /// conversation never leaves the device. Throws `ChatRepositoryError.providerUnavailable` when the model cannot
+    /// run, and `missingQuestion` when the last message is not a message of the user.
+    func classify(_ messages: [any ChatMessageProtocol]) async throws -> ChatMessageKind
 }
 
 /// Gets replies from language models. It holds no model code: it forwards each request to the service of its
@@ -12,15 +16,20 @@ public protocol ChatRepositoryProtocol: Sendable {
 /// Flow: ChatRequestProtocol -> ChatRequestDAO -> provider service -> ChatResponseDAO -> ChatResponseProtocol.
 public final class ChatRepository: ChatRepositoryProtocol {
     private let services: [ChatProvider.Kind: any ChatProviderService]
+    private let classifier: any ChatMessageClassifier
 
     /// Registers the service of every provider.
     public convenience init() {
         self.init(services: Self.defaultServices)
     }
 
-    /// Lets tests inject their own services.
-    init(services: [ChatProvider.Kind: any ChatProviderService]) {
+    /// Lets tests inject their own services and classifier.
+    init(
+        services: [ChatProvider.Kind: any ChatProviderService],
+        classifier: any ChatMessageClassifier = AppleMessageClassifier(source: OnDeviceModelSource())
+    ) {
         self.services = services
+        self.classifier = classifier
     }
 
     public func send(_ request: some ChatRequestProtocol) async throws -> any ChatResponseProtocol {
@@ -41,6 +50,25 @@ public final class ChatRepository: ChatRepositoryProtocol {
             throw error
         }
     }
+
+    public func classify(_ messages: [any ChatMessageProtocol]) async throws -> ChatMessageKind {
+        let start = ContinuousClock.now
+        do {
+            let request = try ChatRequestDAO(ClassificationRequest(messages: messages))
+            let kind = try await classifier.classify(request)
+            Self.log.success("classified as \(kind.rawValue) in \(Self.elapsed(since: start))")
+            return kind
+        } catch {
+            Self.log.failure("classification failed after \(Self.elapsed(since: start))", error: error)
+            throw error
+        }
+    }
+}
+
+/// Conversation sent to the classifier, which uses its own model whatever the provider.
+private struct ClassificationRequest: ChatRequestProtocol {
+    let provider = ChatProvider.appleIntelligence
+    let messages: [any ChatMessageProtocol]
 }
 
 private extension ChatRepository {

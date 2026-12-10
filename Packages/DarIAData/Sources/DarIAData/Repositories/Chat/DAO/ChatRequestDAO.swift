@@ -20,6 +20,8 @@ struct ChatRequestDAO: Equatable, Sendable {
     let history: [Message]
     /// Last message of the user, the one to answer. It has text, an image or both.
     let question: Message
+    /// English name of the language to answer in, found from what the user wrote (see `ChatLanguage`).
+    let replyLanguage: String
 
     /// Whether any message of the conversation carries an image.
     var hasImages: Bool {
@@ -42,5 +44,9 @@ struct ChatRequestDAO: Equatable, Sendable {
         self.provider = request.provider
         self.history = Array(messages.dropLast())
         self.question = last
+        self.replyLanguage = ChatLanguage.replyLanguage(
+            question: last.text,
+            earlierUserTexts: history.filter { $0.role == .user }.map(\.text)
+        )
     }
 }

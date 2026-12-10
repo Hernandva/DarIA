@@ -6,9 +6,11 @@ import Foundation
 struct ProvidersRequestDAO: Encodable, Sendable {
     let providers: [String]
     let selected: String
+    let isAutomatic: Bool
 
     init(_ request: some ProvidersRequestProtocol) {
         providers = request.providers.map(\.rawValue)
         selected = request.selected.rawValue
+        isAutomatic = request.isAutomatic
     }
 }

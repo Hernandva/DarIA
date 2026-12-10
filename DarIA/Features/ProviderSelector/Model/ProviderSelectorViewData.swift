@@ -5,6 +5,8 @@ import Foundation
 struct ProviderSelectorViewData: Equatable, Sendable {
     /// Where the model of a provider runs. The screen shows one section per location, in this order.
     enum Location: Equatable, Sendable, CaseIterable {
+        /// The automatic choice, which is not a provider: the app chooses one for each message.
+        case automatic
         case device
         case cloud
         case local
@@ -25,6 +27,9 @@ struct ProviderSelectorViewData: Equatable, Sendable {
 
     /// One provider the user can choose.
     struct Provider: Identifiable, Equatable, Sendable {
+        /// Identifier of the automatic choice, which is not a provider.
+        static let automaticID = "automatic"
+
         /// Identifier of the provider, which the use case passes back to the repository.
         let id: String
         var name: String
@@ -40,6 +45,11 @@ struct ProviderSelectorViewData: Equatable, Sendable {
         var apiKeyURL: URL?
         /// Name of the site of `apiKeyURL`, shown in the API key sheet.
         var apiKeySite: String?
+
+        /// Whether this is the automatic choice. The view shows its localised name and a symbol badge.
+        var isAutomatic: Bool {
+            id == Self.automaticID
+        }
 
         /// Whether choosing it first asks for an API key.
         var needsAPIKey: Bool {

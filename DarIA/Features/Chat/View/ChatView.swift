@@ -25,6 +25,7 @@ struct ChatView: View {
                     onSend: { viewModel.send() }
                 )
                 .attachment(draftAttachment)
+                .accessory(providerPicker)
             }
             .photosPicker(isPresented: $isPickingPhoto, selection: $pickedPhoto, matching: .images)
             .task(id: pickedPhoto) { await loadPickedPhoto() }
@@ -52,7 +53,6 @@ private extension ChatView {
         ScrollView {
             LazyVStack(spacing: DSSpacing.xSmall) {
                 DSChatTimestamp(day: dayText, time: viewModel.startedAt.formatted(date: .omitted, time: .shortened))
-                DSChatBubble(role: .incoming).localized("chat.greeting")
                 ForEach(viewModel.messages) { message in
                     row(for: message)
                         .padding(.top, viewModel.startsGroup(message) ? DSSpacing.small : 0)
@@ -90,6 +90,9 @@ private extension ChatView {
             if message.id == viewModel.lastUserMessageID, message.isDelivered {
                 DSChatStatus().localized("chat.status.delivered")
             }
+            if let provider = message.answeredBy {
+                DSChatStatus(Self.answeredByText(provider), role: .incoming)
+            }
         }
     }
 
@@ -101,18 +104,43 @@ private extension ChatView {
         }
         .sharedBackgroundVisibility(.hidden)
         ToolbarItem(placement: .principal) {
-            DSNavigationTitle(
-                String(localized: "chat.title"),
-                subtitle: connectionText,
-                accessibilityLabel: connectionAccessibilityText,
-                value: ChatCoordinator.Route.providerSelector
-            )
+            DSText(style: .navTitle).localized("chat.title")
         }
         ToolbarItem(placement: .topBarTrailing) {
             DSIconButton(systemImage: "square.and.pencil") { viewModel.startNewChat() }
                 .localized("chat.newChat")
         }
         .sharedBackgroundVisibility(.hidden)
+    }
+
+    /// Badge of the selected provider, to the right of the message field. It opens ProviderSelector.
+    @ViewBuilder
+    var providerPicker: some View {
+        if let connection = viewModel.connection {
+            DSBadgePicker(
+                Self.badge(for: connection),
+                accessibilityLabel: connectionAccessibilityText,
+                value: ChatCoordinator.Route.providerSelector
+            )
+        }
+    }
+
+    static func badge(for connection: ChatViewData.Connection) -> DSBadge {
+        guard connection.kind != .automatic else { return DSBadge(systemImage: "sparkles", tint: .cobalt) }
+        return DSBadge(connection.initial, tint: tint(for: connection.badgeColor))
+    }
+
+    static func answeredByText(_ provider: ChatViewData.Connection) -> String {
+        String(format: String(localized: "chat.answeredBy"), provider.name)
+    }
+
+    static func tint(for color: ChatViewData.BadgeColor) -> DSBadge.Tint {
+        switch color {
+        case .mustard: .mustard
+        case .cobalt: .cobalt
+        case .moss: .moss
+        case .mahogany: .mahogany
+        }
     }
 
     var draftAttachment: DSChatComposerAttachment? {
@@ -159,13 +187,15 @@ private extension ChatView {
         case .cloud: String(localized: "chat.connection.cloud")
         case .local: String(localized: "chat.connection.local")
         case .device: String(localized: "chat.connection.device")
+        case .automatic: ""
         }
+        guard connection.kind != .automatic else { return String(localized: "chat.connection.automatic") }
         return "\(connection.name) · \(kind)"
     }
 
     var connectionAccessibilityText: String {
         let format = String(localized: "chat.connection.accessibility")
-        return String(format: format, viewModel.connection?.name ?? "")
+        return String(format: format, connectionText)
     }
 
     static func text(for failure: ChatViewData.ReplyFailure) -> String {

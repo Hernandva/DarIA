@@ -28,7 +28,8 @@ public struct DSChatComposerAttachment {
 }
 
 /// Bottom bar of a chat: an attach button and a growing message field with the send button inside.
-/// An image waiting to be sent is set with `.attachment(_:)`. Send is disabled while there is neither text nor
+/// An image waiting to be sent is set with `.attachment(_:)`, and a control to the right of the field, such as a
+/// `DSBadgePicker` with the model, with `.accessory(_:)`. Send is disabled while there is neither text nor
 /// an image, or while `isSendEnabled` is false (e.g. while the assistant answers).
 public struct DSChatComposer: View {
     @Binding private var message: String
@@ -37,6 +38,7 @@ public struct DSChatComposer: View {
     private let onAttach: @MainActor () -> Void
     private let onSend: @MainActor () -> Void
     private var attachment: DSChatComposerAttachment?
+    private var accessory: AnyView?
     /// Changes after each send to rebuild the text field (see `send()`).
     @State private var fieldGeneration = 0
     @FocusState private var isFieldFocused: Bool
@@ -59,6 +61,13 @@ public struct DSChatComposer: View {
         HStack(alignment: .bottom, spacing: DSSpacing.small) {
             attachButton
             field
+            if let accessory {
+                accessory
+                    .frame(height: Self.fieldHeight)
+                    // The accessory often opens another screen. Leaving with the field focused brings the keyboard
+                    // back on return without moving the bar above it, so the field ends up hidden behind it.
+                    .simultaneousGesture(TapGesture().onEnded { isFieldFocused = false })
+            }
         }
         .padding(.horizontal, DSSpacing.space3)
         .padding(.vertical, DSSpacing.small)
@@ -68,12 +77,21 @@ public struct DSChatComposer: View {
                 .fill(DSColor.separator)
                 .frame(height: Self.hairline)
         }
+        // Same for any other way of leaving the screen, such as a link in the conversation.
+        .onDisappear { isFieldFocused = false }
     }
 
     /// Returns a copy that shows `attachment` inside the field, or no image when it is `nil`.
     public func attachment(_ attachment: DSChatComposerAttachment?) -> Self {
         var copy = self
         copy.attachment = attachment
+        return copy
+    }
+
+    /// Returns a copy that shows `accessory` to the right of the message field, aligned with its last line.
+    public func accessory(_ accessory: some View) -> Self {
+        var copy = self
+        copy.accessory = AnyView(accessory)
         return copy
     }
 }
@@ -205,6 +223,7 @@ private extension DSChatComposer {
             onSend: {}
         )
         .attachment(DSChatComposerAttachment(image: Image(systemName: "photo"), removeLabel: "Quitar") {})
+        .accessory(DSBadgePicker(DSBadge("C", tint: .mustard), accessibilityLabel: "Claude") {})
     }
     .background(DSColor.background)
 }

@@ -58,6 +58,34 @@ struct ProvidersRepositoryTests {
         #expect(try await repository.fetch().selected == ChatProvider.appleIntelligence.kind)
     }
 
+    @Test func automaticChoiceIsReadBackAndKeptWhenAKeyIsDeleted() async throws {
+        let repository = makeRepository()
+        #expect(try await repository.fetch().isAutomatic == false)
+        try await repository.save(ProvidersTestRequest(
+            providers: ChatProvider.Kind.allCases,
+            selected: .gemini,
+            isAutomatic: true
+        ))
+
+        try await repository.deleteAPIKey(for: .gemini)
+
+        let response = try await repository.fetch()
+        #expect(response.isAutomatic)
+        #expect(response.selected == ChatProvider.appleIntelligence.kind)
+    }
+
+    @Test func valuesSavedBeforeTheAutomaticChoiceReadItAsOff() async throws {
+        let store = MemoryStore()
+        let stored = Data(#"{"providers":["claude"],"selected":"claude"}"#.utf8)
+        try await store.write(stored, key: ProvidersStorage.key)
+        let repository = ProvidersRepository(storage: ProvidersStorage(store: store), keys: MemoryKeyStore())
+
+        let response = try await repository.fetch()
+
+        #expect(response.selected == .claude)
+        #expect(response.isAutomatic == false)
+    }
+
     @Test func deleteRestoresTheInitialValue() async throws {
         let repository = makeRepository()
         try await repository.save(ProvidersTestRequest(providers: [.appleIntelligence], selected: .appleIntelligence))
@@ -73,6 +101,7 @@ private func makeRepository() -> ProvidersRepository {
 private struct ProvidersTestRequest: ProvidersRequestProtocol {
     let providers: [ChatProvider.Kind]
     let selected: ChatProvider.Kind
+    var isAutomatic = false
 }
 
 /// Keeps the values in memory, so the tests never touch the Keychain.

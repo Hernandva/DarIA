@@ -1,7 +1,8 @@
 import Foundation
 
 /// Answers with Anthropic's Claude Haiku 5.5 through the Messages API of the Claude API, including questions about
-/// images. The API key of the user is read from `ProviderKeyStore`, behind Face ID / Touch ID.
+/// images. The model can search the web (Anthropic's web search tool) when a question needs current information.
+/// The API key of the user is read from `ProviderKeyStore`, behind Face ID / Touch ID.
 /// It keeps no state: every call sends the persona and the conversation.
 struct ClaudeChatService: ChatProviderService {
     static let configuration = RepositoryConfiguration(
@@ -17,19 +18,14 @@ struct ClaudeChatService: ChatProviderService {
     func send(_ request: ChatRequestDAO) async throws -> ChatResponseDAO {
         let key = try await apiKey()
         let url = try Self.configuration.url(for: Self.configuration.serviceNames[0])
-        let body = Self.body(for: request)
-        var response = try await post(body, to: url, key: key)
-        for delay in retryDelays where Self.retryableStatusCodes.contains(response.statusCode) {
-            Self.log.failure("HTTP \(response.statusCode), trying again in \(delay)", error: Self.summary(response))
-            try await Task.sleep(for: delay)
-            response = try await post(body, to: url, key: key)
+        var body = Self.body(for: request)
+        var reply = try await complete(body, url: url, key: key)
+        // A long web search pauses the turn: sending it back unchanged lets the model go on where it stopped.
+        for _ in 0..<Self.maxResumes where reply.stopReason == Self.pauseTurn {
+            body = Self.resuming(body, after: reply)
+            reply = try await complete(body, url: url, key: key)
         }
-        guard (200..<300).contains(response.statusCode) else {
-            let error = Self.error(statusCode: response.statusCode, data: response.data)
-            Self.log.failure("HTTP \(response.statusCode) · \(Self.errorSummary(of: response.data))", error: error)
-            throw error
-        }
-        return try ChatResponseDAO(modelText: Self.reply(from: response.data))
+        return try ChatResponseDAO(modelText: Self.text(of: reply))
     }
 }
 
@@ -43,6 +39,12 @@ extension ClaudeChatService {
     static let historyLimit = 40
     /// Takes the place of an older image, so the model knows there was one. Only the latest image is sent.
     static let omittedImageNote = "[The user attached an image here.]"
+    /// Lets the model search the web, at most `maxUses` times per reply. The 2026-03-18 version filters the results
+    /// before reading them, which keeps replies cheaper; it runs in a container the API creates by itself.
+    static let webSearch = ClaudeRequestDTO.Tool(type: "web_search_20260318", name: "web_search", maxUses: 3)
+    /// Most times a paused turn is sent back before giving up.
+    static let maxResumes = 3
+    static let pauseTurn = "pause_turn"
     /// Errors on Anthropic's side that often go away on their own: internal error and API overloaded.
     static let retryableStatusCodes: Set = [500, 529]
     static let log = DataLogger(category: "claude")
@@ -56,20 +58,33 @@ extension ClaudeChatService {
         }
         var question = message(for: request.question, includesImage: true)
         if request.question.text.isEmpty {
-            question.content.append(.text(ChatPersona.imageOnlyPrompt))
+            question.content.append(.text(ChatPersona.imageOnlyPrompt(language: request.replyLanguage)))
         }
         messages.append(question)
         return ClaudeRequestDTO(
             model: model,
             maxTokens: maxTokens,
-            system: ChatPersona.instructions,
+            system: ChatPersona.instructions(replyLanguage: request.replyLanguage),
             messages: mergingConsecutiveRoles(messages),
-            outputConfig: ClaudeRequestDTO.OutputConfig(effort: effort)
+            outputConfig: ClaudeRequestDTO.OutputConfig(effort: effort),
+            tools: [webSearch]
         )
     }
 
-    static func reply(from data: Data) throws -> String {
-        let response = try JSONDecoder().decode(ClaudeResponseDTO.self, from: data)
+    /// The same request with the paused reply added, unchanged, as a message of the assistant, and the container
+    /// of the search, so the API resumes the turn.
+    static func resuming(_ body: ClaudeRequestDTO, after reply: ClaudeResponseDTO) -> ClaudeRequestDTO {
+        var resumed = body
+        resumed.messages = mergingConsecutiveRoles(resumed.messages + [ClaudeRequestDTO.Message(
+            role: "assistant",
+            content: reply.rawContent.map(ClaudeRequestDTO.Block.raw)
+        )])
+        resumed.container = reply.container?.id ?? body.container
+        return resumed
+    }
+
+    /// Text of the reply. The blocks of the web search and of the thinking are left out.
+    static func text(of response: ClaudeResponseDTO) throws -> String {
         if response.stopReason == "refusal" { throw ChatRepositoryError.contentRejected }
         let text = response.content.filter { $0.type == "text" }.compactMap(\.text).joined()
         guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
@@ -120,6 +135,22 @@ private extension ClaudeChatService {
         }
         guard let key, !key.isEmpty else { throw ChatRepositoryError.missingAPIKey }
         return key
+    }
+
+    /// Sends the body, trying again while the API is overloaded, and decodes the reply.
+    func complete(_ body: ClaudeRequestDTO, url: URL, key: String) async throws -> ClaudeResponseDTO {
+        var response = try await post(body, to: url, key: key)
+        for delay in retryDelays where Self.retryableStatusCodes.contains(response.statusCode) {
+            Self.log.failure("HTTP \(response.statusCode), trying again in \(delay)", error: Self.summary(response))
+            try await Task.sleep(for: delay)
+            response = try await post(body, to: url, key: key)
+        }
+        guard (200..<300).contains(response.statusCode) else {
+            let error = Self.error(statusCode: response.statusCode, data: response.data)
+            Self.log.failure("HTTP \(response.statusCode) · \(Self.errorSummary(of: response.data))", error: error)
+            throw error
+        }
+        return try JSONDecoder().decode(ClaudeResponseDTO.self, from: response.data)
     }
 
     func post(_ body: ClaudeRequestDTO, to url: URL, key: String) async throws -> HTTPResponse {

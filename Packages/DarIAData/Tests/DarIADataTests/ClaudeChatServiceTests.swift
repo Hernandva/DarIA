@@ -22,9 +22,33 @@ struct ClaudeChatServiceTests {
         #expect(json["model"] as? String == "claude-haiku-5-5")
         #expect(json["max_tokens"] as? Int == 16_000)
         #expect((json["output_config"] as? [String: Any])?["effort"] as? String == "low")
-        #expect(json["system"] as? String == ChatPersona.instructions)
+        #expect(json["system"] as? String == ChatPersona.instructions(replyLanguage: "English"))
         let messages = try #require(json["messages"] as? [[String: Any]])
         #expect(messages.map { $0["role"] as? String } == ["user", "assistant", "user"])
+        let tools = try #require(json["tools"] as? [[String: Any]])
+        #expect(tools.first?["type"] as? String == "web_search_20260318")
+        #expect(tools.first?["name"] as? String == "web_search")
+        #expect(json["container"] == nil)
+    }
+
+    @Test func resumesAPausedWebSearchWithTheReplyUnchanged() async throws {
+        let paused = #"{"content":[{"type":"server_tool_use","id":"srvtoolu_1","name":"web_search","#
+            + #""input":{"query":"weather"}}],"stop_reason":"pause_turn","container":{"id":"container_1"}}"#
+        let transport = TransportStub(responses: [(200, paused), (200, Self.reply)])
+
+        let response = try await Self.service(transport).send(try Self.request(["Weather in Madrid?"]))
+
+        #expect(response.text == "Fine. Whatever.")
+        #expect(await transport.callCount == 2)
+        let body = try #require(await transport.lastBody)
+        let json = try #require(try JSONSerialization.jsonObject(with: body) as? [String: Any])
+        #expect(json["container"] as? String == "container_1")
+        let messages = try #require(json["messages"] as? [[String: Any]])
+        #expect(messages.map { $0["role"] as? String } == ["user", "assistant"])
+        let resumed = try #require((messages[1]["content"] as? [[String: Any]])?.first)
+        #expect(resumed["type"] as? String == "server_tool_use")
+        #expect(resumed["id"] as? String == "srvtoolu_1")
+        #expect((resumed["input"] as? [String: Any])?["query"] as? String == "weather")
     }
 
     @Test func sendsTheLatestImageAsBase64() throws {
@@ -41,7 +65,7 @@ struct ClaudeChatServiceTests {
         let source = try #require(body.messages[2].content.first?.source)
         #expect(source.mediaType == "image/jpeg")
         #expect(source.data == image.base64EncodedString())
-        #expect(body.messages[2].content.last == .text(ChatPersona.imageOnlyPrompt))
+        #expect(body.messages[2].content.last == .text(ChatPersona.imageOnlyPrompt(language: request.replyLanguage)))
     }
 
     @Test func joinsConsecutiveMessagesOfTheUser() throws {
@@ -109,6 +133,7 @@ private extension ClaudeChatServiceTests {
 
     /// Alternates user and assistant messages, starting and ending with the user.
     static func request(_ texts: [String]) throws -> ChatRequestDAO {
+        // "What now?" is too short to tell: the language comes from the earlier messages of the user.
         let messages = texts.enumerated().map { index, text in
             ChatMessageStub(role: index.isMultiple(of: 2) ? .user : .assistant, text: text)
         }

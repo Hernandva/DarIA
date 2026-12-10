@@ -2,6 +2,8 @@ import SwiftUI
 
 /// Semantic text styles of the design system.
 public enum DSTextStyle: Sendable {
+    /// Title of a navigation bar, in the display font.
+    case navTitle
     case largeTitle
     case title
     case headline
@@ -12,6 +14,7 @@ public enum DSTextStyle: Sendable {
 
     var font: Font {
         switch self {
+        case .navTitle: DSTypeScale.navTitle
         case .largeTitle: DSFont.largeTitle
         case .title: DSFont.title
         case .headline: DSFont.headline

@@ -5,10 +5,12 @@ import Foundation
 struct ProvidersResponseDAO: Decodable, Sendable, ProvidersResponseProtocol {
     let providers: [ChatProvider.Kind]
     let selected: ChatProvider.Kind
+    let isAutomatic: Bool
 
-    init(providers: [ChatProvider.Kind], selected: ChatProvider.Kind) {
+    init(providers: [ChatProvider.Kind], selected: ChatProvider.Kind, isAutomatic: Bool = false) {
         self.providers = providers
         self.selected = selected
+        self.isAutomatic = isAutomatic
     }
 
     /// Drops the providers the app no longer supports, adds the new ones at the end and falls back to the
@@ -20,6 +22,8 @@ struct ProvidersResponseDAO: Decodable, Sendable, ProvidersResponseProtocol {
         providers = stored + missing
         let selectedValue = try container.decode(String.self, forKey: .selected)
         selected = ChatProvider.Kind(rawValue: selectedValue) ?? Self.initial.selected
+        // Saved before the automatic choice existed: it reads as off.
+        isAutomatic = try container.decodeIfPresent(Bool.self, forKey: .isAutomatic) ?? false
     }
 
     /// Value read when nothing has been saved yet: every provider, with the default one selected.
@@ -33,6 +37,7 @@ private extension ProvidersResponseDAO {
     enum CodingKeys: String, CodingKey {
         case providers
         case selected
+        case isAutomatic
     }
 }
 

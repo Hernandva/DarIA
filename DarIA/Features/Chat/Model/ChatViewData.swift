@@ -3,11 +3,20 @@ import Foundation
 /// Display-ready data of Chat. The view model owns it as a variable and adds each use case result
 /// to its own field, so a new result never erases the rest of the data.
 struct ChatViewData: Equatable, Sendable {
-    /// Where the model of a connection runs.
+    /// Where the model of a connection runs. `automatic` lets the use case choose the provider of each message.
     enum ConnectionKind: Equatable, Sendable {
         case cloud
         case local
         case device
+        case automatic
+    }
+
+    /// Identity color of the badge of a connection, the same one ProviderSelector shows.
+    enum BadgeColor: Equatable, Sendable {
+        case mustard
+        case cobalt
+        case moss
+        case mahogany
     }
 
     /// Who wrote a message.
@@ -48,12 +57,17 @@ struct ChatViewData: Equatable, Sendable {
         case unknown
     }
 
-    /// Model the conversation is held with. The view only shows its name and kind.
+    /// Model the conversation is held with. The view shows its badge and, to VoiceOver, its name.
+    /// The automatic connection has no name of its own: the view shows a localised one.
     struct Connection: Equatable, Sendable {
+        static let automaticID = "automatic"
+
         /// Identifier of the provider, which the use case passes back to the repository.
         var providerID: String
         var name: String
         var kind: ConnectionKind
+        var initial: String
+        var badgeColor: BadgeColor
     }
 
     /// One message of the conversation.
@@ -66,6 +80,8 @@ struct ChatViewData: Equatable, Sendable {
         var isDelivered: Bool
         /// Set when the assistant could not answer: the message shows the failure instead of `text`.
         var failure: ReplyFailure?
+        /// Provider the use case chose for this reply, when the connection is automatic.
+        var answeredBy: Connection?
     }
 
     /// Conversation returned by `ChatUseCase`.

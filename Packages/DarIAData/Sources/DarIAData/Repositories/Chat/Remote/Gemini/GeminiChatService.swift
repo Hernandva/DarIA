@@ -62,11 +62,13 @@ extension GeminiChatService {
         }
         var question = content(for: request.question, includesImage: true)
         if request.question.text.isEmpty {
-            question.parts.append(GeminiRequestDTO.Part(text: ChatPersona.imageOnlyPrompt))
+            let prompt = ChatPersona.imageOnlyPrompt(language: request.replyLanguage)
+            question.parts.append(GeminiRequestDTO.Part(text: prompt))
         }
         contents.append(question)
+        let instructions = ChatPersona.instructions(replyLanguage: request.replyLanguage)
         return GeminiRequestDTO(
-            systemInstruction: GeminiRequestDTO.Content(parts: [GeminiRequestDTO.Part(text: ChatPersona.instructions)]),
+            systemInstruction: GeminiRequestDTO.Content(parts: [GeminiRequestDTO.Part(text: instructions)]),
             contents: contents
         )
     }

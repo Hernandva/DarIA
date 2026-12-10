@@ -25,20 +25,23 @@ public struct DSChatTimestamp: View {
     }
 }
 
-/// Small status under the last message of the user, such as «Delivered».
+/// Small status under a message, on its side: «Delivered» under the user's last message (`.outgoing`), or who
+/// answered under a reply of the assistant (`.incoming`).
 public struct DSChatStatus: View, DSLocalizableText {
     public var text: String
+    private let role: DSChatRole
 
-    public init(_ text: String = "") {
+    public init(_ text: String = "", role: DSChatRole = .outgoing) {
         self.text = text
+        self.role = role
     }
 
     public var body: some View {
         Text(text)
             .font(DSFont.caption)
             .foregroundStyle(DSColor.textSecondary)
-            .padding(.trailing, DSSpacing.xSmall)
-            .frame(maxWidth: .infinity, alignment: .trailing)
+            .padding(role == .outgoing ? .trailing : .leading, DSSpacing.xSmall)
+            .frame(maxWidth: .infinity, alignment: role == .outgoing ? .trailing : .leading)
     }
 }
 

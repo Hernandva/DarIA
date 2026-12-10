@@ -73,8 +73,8 @@ private extension ProviderSelectorView {
             viewModel.choose(provider)
         } label: {
             DSListRow(
-                provider.name,
-                badge: DSBadge(provider.initial, tint: Self.tint(for: provider.badgeColor)),
+                Self.name(of: provider),
+                badge: Self.badge(for: provider),
                 value: Self.status(of: provider),
                 isSelected: viewModel.isSelected(provider)
             )
@@ -123,6 +123,7 @@ private extension ProviderSelectorView {
 
     static func headerKey(for location: ProviderSelectorViewData.Location) -> String {
         switch location {
+        case .automatic: "providerSelector.section.automatic"
         case .device: "providerSelector.section.device"
         case .cloud: "providerSelector.section.cloud"
         case .local: "providerSelector.section.local"
@@ -131,10 +132,20 @@ private extension ProviderSelectorView {
 
     static func footerKey(for location: ProviderSelectorViewData.Location) -> String {
         switch location {
+        case .automatic: "providerSelector.footer.automatic"
         case .device: "providerSelector.footer.device"
         case .cloud: "providerSelector.footer.cloud"
         case .local: "providerSelector.footer.local"
         }
+    }
+
+    static func name(of provider: ProviderSelectorViewData.Provider) -> String {
+        provider.isAutomatic ? String(localized: "providerSelector.automatic.name") : provider.name
+    }
+
+    static func badge(for provider: ProviderSelectorViewData.Provider) -> DSBadge {
+        guard !provider.isAutomatic else { return DSBadge(systemImage: "sparkles", tint: .cobalt) }
+        return DSBadge(provider.initial, tint: tint(for: provider.badgeColor))
     }
 
     static func tint(for color: ProviderSelectorViewData.BadgeColor) -> DSBadge.Tint {

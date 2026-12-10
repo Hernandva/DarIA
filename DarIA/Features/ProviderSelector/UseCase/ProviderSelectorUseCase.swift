@@ -4,7 +4,8 @@ import Foundation
 protocol ProviderSelectorUseCaseProtocol: Sendable {
     /// Returns the providers the user can choose, whether each one has its API key, and the selected one.
     func execute() async throws -> ProviderSelectorViewData.Providers
-    /// Saves `providerID` as the selected provider and returns the providers with the new selection.
+    /// Saves `providerID` as the selected provider, or turns on the automatic choice when it is
+    /// `Provider.automaticID`, and returns the providers with the new selection.
     func select(
         _ providerID: String,
         in providers: ProviderSelectorViewData.Providers
@@ -23,6 +24,7 @@ protocol ProviderSelectorUseCaseProtocol: Sendable {
 struct ProviderSelectorRequest: ProvidersRequestProtocol {
     let providers: [ChatProvider.Kind]
     let selected: ChatProvider.Kind
+    let isAutomatic: Bool
 }
 
 /// Thrown when the screen asks for a provider the app does not know.
@@ -42,21 +44,28 @@ struct ProviderSelectorUseCase: ProviderSelectorUseCaseProtocol {
 
     func execute() async throws -> ProviderSelectorViewData.Providers {
         let response = try await repository.fetch()
-        var options: [ProviderSelectorViewData.Provider] = []
+        var options = [Self.automaticOption]
         for kind in response.providers {
             let hasAPIKey = kind.requiresAPIKey ? try await repository.hasAPIKey(for: kind) : false
             options.append(Self.provider(for: kind, hasAPIKey: hasAPIKey))
         }
-        return ProviderSelectorViewData.Providers(options: options, selectedID: response.selected.rawValue)
+        let selectedID = response.isAutomatic
+            ? ProviderSelectorViewData.Provider.automaticID
+            : response.selected.rawValue
+        return ProviderSelectorViewData.Providers(options: options, selectedID: selectedID)
     }
 
     func select(
         _ providerID: String,
         in providers: ProviderSelectorViewData.Providers
     ) async throws -> ProviderSelectorViewData.Providers {
-        let selected = try Self.kind(for: providerID)
+        let isAutomatic = providerID == ProviderSelectorViewData.Provider.automaticID
+        // The automatic choice keeps the saved provider, which stays selected if it is turned off later.
+        let selected = isAutomatic ? try await repository.fetch().selected : try Self.kind(for: providerID)
         let kinds = providers.options.compactMap { ChatProvider.Kind(rawValue: $0.id) }
-        try await repository.save(ProviderSelectorRequest(providers: kinds, selected: selected))
+        try await repository.save(
+            ProviderSelectorRequest(providers: kinds, selected: selected, isAutomatic: isAutomatic)
+        )
         var updated = providers
         updated.selectedID = providerID
         return updated
@@ -82,6 +91,16 @@ struct ProviderSelectorUseCase: ProviderSelectorUseCaseProtocol {
 }
 
 private extension ProviderSelectorUseCase {
+    static let automaticOption = ProviderSelectorViewData.Provider(
+        id: ProviderSelectorViewData.Provider.automaticID,
+        name: "",
+        location: .automatic,
+        initial: "",
+        badgeColor: .cobalt,
+        requiresAPIKey: false,
+        hasAPIKey: false
+    )
+
     static func kind(for providerID: String) throws -> ChatProvider.Kind {
         guard let kind = ChatProvider.Kind(rawValue: providerID) else { throw UnknownProviderError() }
         return kind

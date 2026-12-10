@@ -37,7 +37,7 @@ struct GeminiChatServiceTests {
         #expect(body.contents[0].parts.first?.text == GeminiChatService.omittedImageNote)
         #expect(body.contents[2].parts.first?.inlineData?.mimeType == "image/jpeg")
         #expect(body.contents[2].parts.first?.inlineData?.data == image.base64EncodedString())
-        #expect(body.contents[2].parts.last?.text == ChatPersona.imageOnlyPrompt)
+        #expect(body.contents[2].parts.last?.text == ChatPersona.imageOnlyPrompt(language: request.replyLanguage))
     }
 
     @Test func throwsWhenThereIsNoKey() async throws {

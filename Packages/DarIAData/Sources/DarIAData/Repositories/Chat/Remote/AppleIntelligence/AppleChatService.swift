@@ -30,7 +30,7 @@ struct AppleChatService<Source: AppleChatModelSource>: ChatProviderService {
         }
         let session = LanguageModelSession(model: model, transcript: transcript(for: request))
         do {
-            let response = try await session.respond(to: Self.prompt(for: request.question))
+            let response = try await session.respond(to: Self.prompt(for: request))
             return ChatResponseDAO(modelText: response.content)
         } catch {
             throw source.repositoryError(from: error) ?? Self.repositoryError(from: error) ?? error
@@ -45,8 +45,8 @@ private extension AppleChatService {
     static var omittedImageNote: String { "[The user attached an image here.]" }
 
     func transcript(for request: ChatRequestDAO) -> Transcript {
-        let instructions = Transcript.Instructions(segments: [.text(.init(content: ChatPersona.instructions))],
-                                                   toolDefinitions: [])
+        let persona = ChatPersona.instructions(replyLanguage: request.replyLanguage)
+        let instructions = Transcript.Instructions(segments: [.text(.init(content: persona))], toolDefinitions: [])
         let history = Array(request.history.suffix(source.historyLimit))
         // When the question has no image, the latest image of the history is the one the user is talking about.
         let imageIndex = request.question.imageData == nil ? history.lastIndex { $0.imageData != nil } : nil
@@ -75,11 +75,13 @@ private extension AppleChatService {
         return segments
     }
 
-    static func prompt(for question: ChatRequestDAO.Message) -> Prompt {
-        Prompt {
+    static func prompt(for request: ChatRequestDAO) -> Prompt {
+        let question = request.question
+        let imageOnlyPrompt = ChatPersona.imageOnlyPrompt(language: request.replyLanguage)
+        return Prompt {
             if let imageData = question.imageData, let image = cgImage(from: imageData) {
                 Attachment(image)
-                question.text.isEmpty ? ChatPersona.imageOnlyPrompt : question.text
+                question.text.isEmpty ? imageOnlyPrompt : question.text
             } else {
                 question.text
             }

@@ -117,11 +117,10 @@ final class ChatViewModel {
     }
 
     /// Whether the message starts a new group of the same sender, which is separated from the one before.
-    /// The conversation always opens with the greeting of the assistant.
+    /// The user opens the conversation, so the first message starts no group.
     func startsGroup(_ message: ChatViewData.Message) -> Bool {
-        guard let index = messages.firstIndex(where: { $0.id == message.id }) else { return false }
-        let previousSender = index > 0 ? messages[index - 1].sender : .assistant
-        return previousSender != message.sender
+        guard let index = messages.firstIndex(where: { $0.id == message.id }), index > 0 else { return false }
+        return messages[index - 1].sender != message.sender
     }
 }
 

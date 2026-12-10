@@ -14,7 +14,8 @@ public protocol ProvidersRepositoryProtocol: Sendable {
     /// Saves the API key of the provider in the Keychain, behind Face ID / Touch ID, replacing the previous one.
     /// Throws `LocalStoreError.authenticationFailed` when the device has no biometrics or passcode set up.
     func saveAPIKey(_ key: String, for kind: ChatProvider.Kind) async throws
-    /// Removes the API key of the provider. If it was the selected provider, the default one is selected.
+    /// Removes the API key of the provider. If it was the selected provider, the default one is selected, and the
+    /// automatic choice is kept as it was.
     func deleteAPIKey(for kind: ChatProvider.Kind) async throws
 }
 
@@ -64,7 +65,8 @@ public final class ProvidersRepository: ProvidersRepositoryProtocol {
         let initial = ProvidersResponseDAO.initial
         try await storage.save(ProvidersRequestDAO(ProvidersResponseDAO(
             providers: current.providers,
-            selected: initial.selected
+            selected: initial.selected,
+            isAutomatic: current.isAutomatic
         )))
     }
 }
