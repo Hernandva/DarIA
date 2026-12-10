@@ -460,87 +460,121 @@
         }
       }
     },
-    "providerSelector.location.cloud" : {
+    "providerSelector.footer.cloud" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Runs in the cloud"
+            "value" : "Keys are stored in the iPhone's keychain and never leave the device."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Se ejecuta en la nube"
+            "value" : "Las claves se guardan en el llavero del iPhone y nunca salen del dispositivo."
           }
         }
       }
     },
-    "providerSelector.location.device" : {
+    "providerSelector.footer.device" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Runs on this device"
+            "value" : "Answers without a connection, and your messages never leave the iPhone."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Se ejecuta en este dispositivo"
+            "value" : "Responde sin conexión y tus mensajes nunca salen del iPhone."
           }
         }
       }
     },
-    "providerSelector.location.local" : {
+    "providerSelector.footer.local" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Runs on your network"
+            "value" : "The Mac and the iPhone must be on the same network, or reachable over VPN."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Se ejecuta en tu red"
+            "value" : "El Mac y el iPhone deben estar en la misma red, o accesibles por VPN."
           }
         }
       }
     },
-    "providerSelector.section" : {
+    "providerSelector.save" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Choose who answers"
+            "value" : "Save"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Elige quién responde"
+            "value" : "Guardar"
           }
         }
       }
     },
-    "providerSelector.selected" : {
+    "providerSelector.section.cloud" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Selected"
+            "value" : "Subscriptions"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seleccionado"
+            "value" : "Suscripciones"
+          }
+        }
+      }
+    },
+    "providerSelector.section.device" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On this device"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En este dispositivo"
+          }
+        }
+      }
+    },
+    "providerSelector.section.local" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Local machines"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Máquinas locales"
           }
         }
       }
@@ -551,13 +585,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Models"
+            "value" : "Connections"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Modelos"
+            "value" : "Conexiones"
           }
         }
       }

@@ -35,8 +35,11 @@ Custom fonts named in the tokens must be added to the app bundle (`.ttf`/`.otf`)
 | `DSTextField(_:value:)` | Text input. The first parameter is the placeholder. |
 | `DSToggle(_:isOn:)` | Switch with a label. |
 | `DSSectionHeader(_:)` | Header above a group of rows. |
-| `DSListRow(_:subtitle:showsChevron:isSelected:)` | Row in a list. `isSelected` shows a checkmark on the chosen option of a list. |
+| `DSListRow(_:subtitle:badge:showsChevron:isSelected:)` | Row in a list. `badge` adds a `DSBadge` at the start; `isSelected` shows a checkmark on the chosen option of a list. |
+| `DSListGroup(_:separatorInset:row:)` | Rounded surface that groups rows, with separators between them. `.badge` aligns them with the text of rows that have a badge. |
+| `DSBadge(_:tint:)` | Square identity badge with an initial. `tint`: `.mustard`, `.cobalt`, `.moss`, `.mahogany`. |
 | `DSCard { … }` | Groups content on a surface. |
+| `DSBarButton(_:action:)` | Text button of a navigation bar («Save»), tinted with `accent`; secondary when disabled. |
 | `DSIconButton(systemImage:label:action:)` | Icon-only 44 pt button tinted with `accent`; `label` is its accessibility label. |
 | `DSNavigationTitle(_:subtitle:accessibilityLabel:action:)`, `DSNavigationTitle(_:subtitle:accessibilityLabel:value:)` | Tappable navigation-bar title with a subtitle and an up-down chevron (opens a picker). The `value:` form pushes a route, like `NavigationLink(value:)`. |
 | `DSChatBubble(_:role:)` | Chat message. `role`: `.incoming` (assistant, `surface`) or `.outgoing` (user, `accent`). |

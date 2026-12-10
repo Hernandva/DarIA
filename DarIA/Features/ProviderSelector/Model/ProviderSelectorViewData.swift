@@ -3,11 +3,19 @@ import Foundation
 /// Display-ready data of ProviderSelector. The view model owns it as a variable and adds each use case result
 /// to its own field, so a new result never erases the rest of the data.
 struct ProviderSelectorViewData: Equatable, Sendable {
-    /// Where the model of a provider runs.
-    enum Location: Equatable, Sendable {
+    /// Where the model of a provider runs. The screen shows one section per location, in this order.
+    enum Location: Equatable, Sendable, CaseIterable {
         case device
-        case local
         case cloud
+        case local
+    }
+
+    /// Identity color of a provider's badge.
+    enum BadgeColor: Equatable, Sendable {
+        case mustard
+        case cobalt
+        case moss
+        case mahogany
     }
 
     /// One provider the user can choose.
@@ -16,6 +24,9 @@ struct ProviderSelectorViewData: Equatable, Sendable {
         let id: String
         var name: String
         var location: Location
+        /// Letter shown in the badge of the provider.
+        var initial: String
+        var badgeColor: BadgeColor
     }
 
     /// Providers returned by `ProviderSelectorUseCase`, with the one the conversation is held with.
@@ -24,6 +35,14 @@ struct ProviderSelectorViewData: Equatable, Sendable {
         var selectedID: String
     }
 
-    /// Result of `ProviderSelectorUseCase`, or `nil` until it loads. Choosing a provider updates it.
+    /// Providers of one location, as the screen groups them.
+    struct Section: Identifiable, Equatable, Sendable {
+        var location: Location
+        var providers: [Provider]
+
+        var id: Location { location }
+    }
+
+    /// Result of `ProviderSelectorUseCase`, or `nil` until it loads. Saving a choice updates it.
     var providers: Providers?
 }

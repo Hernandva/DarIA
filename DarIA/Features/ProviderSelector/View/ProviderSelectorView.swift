@@ -18,57 +18,88 @@ struct ProviderSelectorView: View {
             case .idle, .loading:
                 ProgressView()
             case .loaded:
-                providerList
+                sections
             case .failed:
                 DSText(style: .footnote, color: DSColor.destructive).localized("providerSelector.error.load")
             }
         }
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar { toolbar }
         .task { await viewModel.load() }
     }
 }
 
 private extension ProviderSelectorView {
-    var providerList: some View {
-        VStack(alignment: .leading, spacing: DSSpacing.small) {
-            DSSectionHeader().localized("providerSelector.section")
-            VStack(spacing: 0) {
-                ForEach(viewModel.options) { provider in
-                    Button {
-                        Task { await choose(provider) }
-                    } label: {
-                        DSListRow(
-                            provider.name,
-                            subtitle: Self.locationText(for: provider.location),
-                            isSelected: viewModel.isSelected(provider)
-                        )
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityValue(selectionText(for: provider))
-                }
-            }
+    var sections: some View {
+        VStack(alignment: .leading, spacing: DSSpacing.xLarge) {
             if viewModel.saveFailed {
                 DSText(style: .footnote, color: DSColor.destructive).localized("providerSelector.error.save")
+            }
+            ForEach(viewModel.sections) { section in
+                VStack(alignment: .leading, spacing: DSSpacing.small) {
+                    DSSectionHeader().localized(Self.headerKey(for: section.location))
+                    DSListGroup(section.providers, separatorInset: .badge) { provider in
+                        row(for: provider)
+                    }
+                    DSText(style: .caption).localized(Self.footerKey(for: section.location))
+                        .padding(.horizontal, DSSpacing.medium)
+                }
             }
         }
     }
 
+    func row(for provider: ProviderSelectorViewData.Provider) -> some View {
+        Button {
+            viewModel.choose(provider)
+        } label: {
+            DSListRow(
+                provider.name,
+                badge: DSBadge(provider.initial, tint: Self.tint(for: provider.badgeColor)),
+                isSelected: viewModel.isSelected(provider)
+            )
+        }
+        .buttonStyle(.plain)
+    }
+
+    @ToolbarContentBuilder
+    var toolbar: some ToolbarContent {
+        ToolbarItem(placement: .topBarTrailing) {
+            DSBarButton { Task { await save() } }
+                .localized("providerSelector.save")
+                .disabled(!viewModel.hasChanges || viewModel.isSaving)
+        }
+        .sharedBackgroundVisibility(.hidden)
+    }
+
     /// Saves the choice and goes back to the conversation, which now uses this provider.
-    func choose(_ provider: ProviderSelectorViewData.Provider) async {
-        if await viewModel.select(provider) {
+    func save() async {
+        if await viewModel.save() {
             dismiss()
         }
     }
 
-    /// Tells VoiceOver which row is the selected provider, since the checkmark is hidden from it.
-    func selectionText(for provider: ProviderSelectorViewData.Provider) -> String {
-        viewModel.isSelected(provider) ? String(localized: "providerSelector.selected") : ""
+    static func headerKey(for location: ProviderSelectorViewData.Location) -> String {
+        switch location {
+        case .device: "providerSelector.section.device"
+        case .cloud: "providerSelector.section.cloud"
+        case .local: "providerSelector.section.local"
+        }
     }
 
-    static func locationText(for location: ProviderSelectorViewData.Location) -> String {
+    static func footerKey(for location: ProviderSelectorViewData.Location) -> String {
         switch location {
-        case .device: String(localized: "providerSelector.location.device")
-        case .local: String(localized: "providerSelector.location.local")
-        case .cloud: String(localized: "providerSelector.location.cloud")
+        case .device: "providerSelector.footer.device"
+        case .cloud: "providerSelector.footer.cloud"
+        case .local: "providerSelector.footer.local"
+        }
+    }
+
+    static func tint(for color: ProviderSelectorViewData.BadgeColor) -> DSBadge.Tint {
+        switch color {
+        case .mustard: .mustard
+        case .cobalt: .cobalt
+        case .moss: .moss
+        case .mahogany: .mahogany
         }
     }
 }

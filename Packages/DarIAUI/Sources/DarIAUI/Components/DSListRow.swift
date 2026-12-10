@@ -1,22 +1,33 @@
 import SwiftUI
 
-/// Row with a title, an optional subtitle and an optional chevron, or a checkmark when it is the selected option
-/// of a list. `.localized(_:)` localises the title.
+/// Row with an optional leading badge, a title, an optional subtitle and an optional chevron, or a checkmark when
+/// it is the selected option of a list. `.localized(_:)` localises the title.
 public struct DSListRow: View, DSLocalizableText {
     public var text: String
     private let subtitle: String?
     private let showsChevron: Bool
     private let isSelected: Bool
+    private let badge: DSBadge?
 
-    public init(_ text: String = "", subtitle: String? = nil, showsChevron: Bool = false, isSelected: Bool = false) {
+    public init(
+        _ text: String = "",
+        subtitle: String? = nil,
+        badge: DSBadge? = nil,
+        showsChevron: Bool = false,
+        isSelected: Bool = false
+    ) {
         self.text = text
+        self.badge = badge
         self.subtitle = subtitle
         self.showsChevron = showsChevron
         self.isSelected = isSelected
     }
 
     public var body: some View {
-        HStack(spacing: DSSpacing.small) {
+        HStack(spacing: DSSpacing.space3) {
+            if let badge {
+                badge
+            }
             VStack(alignment: .leading, spacing: DSSpacing.xSmall) {
                 Text(text)
                     .font(DSFont.body)
@@ -40,7 +51,10 @@ public struct DSListRow: View, DSLocalizableText {
         }
         .padding(.horizontal, DSSpacing.medium)
         .frame(minHeight: DSSpacing.tapMin)
+        .padding(.vertical, DSSpacing.xSmall)
         .background(DSColor.surface)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }
 
@@ -48,6 +62,6 @@ public struct DSListRow: View, DSLocalizableText {
     VStack(spacing: 0) {
         DSListRow("Account", subtitle: "Signed in", showsChevron: true)
         DSListRow("Privacy", showsChevron: true)
-        DSListRow("Apple Intelligence", subtitle: "On device", isSelected: true)
+        DSListRow("Apple Intelligence", badge: DSBadge("A", tint: .mahogany), isSelected: true)
     }
 }

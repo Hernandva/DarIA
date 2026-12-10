@@ -61,7 +61,13 @@ private extension ProviderSelectorUseCase {
     static func provider(for kind: ChatProvider.Kind) -> ProviderSelectorViewData.Provider {
         switch kind {
         case .appleIntelligence:
-            ProviderSelectorViewData.Provider(id: kind.rawValue, name: "Apple Intelligence", location: .device)
+            ProviderSelectorViewData.Provider(
+                id: kind.rawValue,
+                name: "Apple Intelligence",
+                location: .device,
+                initial: "A",
+                badgeColor: .mahogany
+            )
         }
     }
 }
