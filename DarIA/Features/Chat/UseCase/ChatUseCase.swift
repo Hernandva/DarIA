@@ -136,7 +136,8 @@ private extension ChatUseCase {
         case .conversationTooLong: .conversationTooLong
         case .unsupportedLanguage: .unsupportedLanguage
         case .imagesNotSupported: .imagesNotSupported
-        case .missingAPIKey, .authenticationFailed, .invalidAPIKey, .quotaExceeded, .connectionFailed:
+        case .missingAPIKey, .authenticationFailed, .invalidAPIKey, .quotaExceeded, .connectionFailed,
+             .providerOverloaded:
             accessFailure(from: error)
         case .unsupportedProvider, .missingQuestion: .unknown
         }
@@ -149,6 +150,7 @@ private extension ChatUseCase {
         case .authenticationFailed: .authenticationFailed
         case .invalidAPIKey: .invalidAPIKey
         case .quotaExceeded: .quotaExceeded
+        case .providerOverloaded: .modelOverloaded
         default: .connectionFailed
         }
     }

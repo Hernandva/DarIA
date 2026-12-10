@@ -11,23 +11,18 @@ struct GeminiChatService: ChatProviderService {
 
     let transport: any HTTPTransport
     let keys: any ProviderKeyStoring
+    /// Waits before each new attempt when the model is overloaded or fails on Google's side.
+    var retryDelays: [Duration] = [.seconds(1), .seconds(3)]
 
     func send(_ request: ChatRequestDAO) async throws -> ChatResponseDAO {
         let key = try await apiKey()
         let url = try Self.configuration.url(for: Self.configuration.serviceNames[0])
-        let response: HTTPResponse
-        do {
-            response = try await transport.send(
-                url,
-                method: .post,
-                body: Self.body(for: request),
-                headers: ["x-goog-api-key": key]
-            )
-        } catch is CancellationError {
-            throw CancellationError()
-        } catch {
-            Self.log.failure("no response from the Gemini API", error: error)
-            throw ChatRepositoryError.connectionFailed
+        let body = Self.body(for: request)
+        var response = try await post(body, to: url, key: key)
+        for delay in retryDelays where Self.retryableStatusCodes.contains(response.statusCode) {
+            Self.log.failure("HTTP \(response.statusCode), trying again in \(delay)", error: Self.summary(response))
+            try await Task.sleep(for: delay)
+            response = try await post(body, to: url, key: key)
         }
         guard (200..<300).contains(response.statusCode) else {
             let error = Self.error(statusCode: response.statusCode, data: response.data)
@@ -40,6 +35,8 @@ struct GeminiChatService: ChatProviderService {
 
 extension GeminiChatService {
     static let log = DataLogger(category: "gemini")
+    /// Errors on Google's side that often go away on their own: internal error and model overloaded.
+    static let retryableStatusCodes: Set = [500, 503]
 
     /// Status and message of an error response of the API. They describe the request, never the conversation.
     static func errorSummary(of data: Data) -> String {
@@ -101,6 +98,8 @@ extension GeminiChatService {
             return ChatRepositoryError.invalidAPIKey
         case 400 where message.contains("token") && message.contains("exceed"):
             return ChatRepositoryError.conversationTooLong
+        case 503:
+            return ChatRepositoryError.providerOverloaded
         case 500...:
             return ChatRepositoryError.connectionFailed
         default:
@@ -113,9 +112,26 @@ extension GeminiChatService {
 enum GeminiServiceError: Error, Equatable {
     case http(Int, String?)
     case emptyReply
+    /// Google's status and message of an error response, only for the log.
+    case response(String)
 }
 
 private extension GeminiChatService {
+    func post(_ body: GeminiRequestDTO, to url: URL, key: String) async throws -> HTTPResponse {
+        do {
+            return try await transport.send(url, method: .post, body: body, headers: ["x-goog-api-key": key])
+        } catch is CancellationError {
+            throw CancellationError()
+        } catch {
+            Self.log.failure("no response from the Gemini API", error: error)
+            throw ChatRepositoryError.connectionFailed
+        }
+    }
+
+    static func summary(_ response: HTTPResponse) -> GeminiServiceError {
+        .response(errorSummary(of: response.data))
+    }
+
     func apiKey() async throws -> String {
         let key: String?
         do {

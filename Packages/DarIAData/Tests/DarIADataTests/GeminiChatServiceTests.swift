@@ -3,6 +3,7 @@ import Foundation
 import Testing
 
 struct GeminiChatServiceTests {
+    static let overloaded = #"{"error":{"code":503,"message":"High demand.","status":"UNAVAILABLE"}}"#
     static let reply = #"{"candidates":[{"content":{"role":"model","parts":[{"text":"Plan B. "},"#
         + #"{"text":"Obviously."}]},"finishReason":"STOP"}]}"#
 
@@ -65,16 +66,49 @@ struct GeminiChatServiceTests {
          ChatRepositoryError.quotaExceeded),
         (400, #"{"error":{"code":400,"message":"Input token count exceeds the limit.","status":"INVALID_ARGUMENT"}}"#,
          ChatRepositoryError.conversationTooLong),
-        (503, #"{"error":{"code":503,"message":"The model is overloaded.","status":"UNAVAILABLE"}}"#,
+        (503, Self.overloaded, ChatRepositoryError.providerOverloaded),
+        (500, #"{"error":{"code":500,"message":"Internal error.","status":"INTERNAL"}}"#,
          ChatRepositoryError.connectionFailed)
     ])
     func mapsErrorResponses(statusCode: Int, json: String, expected: ChatRepositoryError) async throws {
         let transport = TransportStub(statusCode: statusCode, json: json)
-        let service = GeminiChatService(transport: transport, keys: MemoryKeyStore(keys: [.gemini: "secret"]))
+        let service = GeminiChatService(
+            transport: transport,
+            keys: MemoryKeyStore(keys: [.gemini: "secret"]),
+            retryDelays: []
+        )
 
         await #expect(throws: expected) {
             try await service.send(try Self.request(["Hi"]))
         }
+    }
+
+    @Test func triesAgainWhileTheModelIsOverloaded() async throws {
+        let transport = TransportStub(responses: [(503, Self.overloaded), (503, Self.overloaded), (200, Self.reply)])
+        let service = GeminiChatService(
+            transport: transport,
+            keys: MemoryKeyStore(keys: [.gemini: "secret"]),
+            retryDelays: [.zero, .zero]
+        )
+
+        let response = try await service.send(try Self.request(["Hi"]))
+
+        #expect(response.text == "Plan B. Obviously.")
+        #expect(await transport.callCount == 3)
+    }
+
+    @Test func givesUpWhenTheModelStaysOverloaded() async throws {
+        let transport = TransportStub(statusCode: 503, json: Self.overloaded)
+        let service = GeminiChatService(
+            transport: transport,
+            keys: MemoryKeyStore(keys: [.gemini: "secret"]),
+            retryDelays: [.zero, .zero]
+        )
+
+        await #expect(throws: ChatRepositoryError.providerOverloaded) {
+            try await service.send(try Self.request(["Hi"]))
+        }
+        #expect(await transport.callCount == 3)
     }
 
     @Test func throwsContentRejectedWhenTheQuestionIsBlocked() async throws {

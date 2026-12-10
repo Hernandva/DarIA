@@ -29,19 +29,25 @@ actor MemoryKeyStore: ProviderKeyStoring {
     }
 }
 
-/// Returns a canned response and keeps the last request, so the tests never reach the network.
+/// Returns canned responses, one per call (the last one repeats), and keeps the last request, so the tests never
+/// reach the network.
 actor TransportStub: HTTPTransport {
-    private let result: Result<HTTPResponse, any Error>
+    private var results: [Result<HTTPResponse, any Error>]
+    private(set) var callCount = 0
     private(set) var lastURL: URL?
     private(set) var lastHeaders: [String: String] = [:]
     private(set) var lastBody: Data?
 
     init(statusCode: Int = 200, json: String) {
-        result = .success(HTTPResponse(statusCode: statusCode, data: Data(json.utf8)))
+        results = [.success(HTTPResponse(statusCode: statusCode, data: Data(json.utf8)))]
+    }
+
+    init(responses: [(statusCode: Int, json: String)]) {
+        results = responses.map { .success(HTTPResponse(statusCode: $0.statusCode, data: Data($0.json.utf8))) }
     }
 
     init(error: any Error) {
-        result = .failure(error)
+        results = [.failure(error)]
     }
 
     func send<Body: Encodable & Sendable>(
@@ -53,6 +59,8 @@ actor TransportStub: HTTPTransport {
         lastURL = url
         lastHeaders = headers
         lastBody = try JSONEncoder().encode(body)
+        callCount += 1
+        let result = results.count > 1 ? results.removeFirst() : results[0]
         return try result.get()
     }
 }

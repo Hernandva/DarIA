@@ -41,6 +41,8 @@ struct ChatViewData: Equatable, Sendable {
         case quotaExceeded
         /// The provider could not be reached.
         case connectionFailed
+        /// The model of the provider is overloaded right now.
+        case modelOverloaded
         case unknown
     }
 

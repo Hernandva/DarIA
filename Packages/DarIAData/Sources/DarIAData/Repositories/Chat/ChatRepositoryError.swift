@@ -35,4 +35,6 @@ public enum ChatRepositoryError: Error, Equatable, Sendable {
     case quotaExceeded
     /// The provider could not be reached or did not answer: no connection or a server error.
     case connectionFailed
+    /// The provider is answering but its model is overloaded right now. Trying again later usually works.
+    case providerOverloaded
 }

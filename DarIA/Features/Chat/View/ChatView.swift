@@ -180,7 +180,8 @@ private extension ChatView {
         case .unsupportedLanguage: "chat.error.unsupportedLanguage"
         case .imagesNotSupported: "chat.error.imagesNotSupported"
         case .imageUnreadable: "chat.error.imageUnreadable"
-        case .missingAPIKey, .authenticationFailed, .invalidAPIKey, .quotaExceeded, .connectionFailed:
+        case .missingAPIKey, .authenticationFailed, .invalidAPIKey, .quotaExceeded, .connectionFailed,
+             .modelOverloaded:
             accessKey(for: failure)
         case .unknown: "chat.error.unknown"
         }
@@ -193,6 +194,7 @@ private extension ChatView {
         case .authenticationFailed: "chat.error.authenticationFailed"
         case .invalidAPIKey: "chat.error.invalidAPIKey"
         case .quotaExceeded: "chat.error.quotaExceeded"
+        case .modelOverloaded: "chat.error.modelOverloaded"
         default: "chat.error.connectionFailed"
         }
     }
