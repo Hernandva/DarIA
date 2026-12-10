@@ -26,16 +26,29 @@ struct GeminiChatService: ChatProviderService {
         } catch is CancellationError {
             throw CancellationError()
         } catch {
+            Self.log.failure("no response from the Gemini API", error: error)
             throw ChatRepositoryError.connectionFailed
         }
         guard (200..<300).contains(response.statusCode) else {
-            throw Self.error(statusCode: response.statusCode, data: response.data)
+            let error = Self.error(statusCode: response.statusCode, data: response.data)
+            Self.log.failure("HTTP \(response.statusCode) · \(Self.errorSummary(of: response.data))", error: error)
+            throw error
         }
         return try ChatResponseDAO(modelText: Self.reply(from: response.data))
     }
 }
 
 extension GeminiChatService {
+    static let log = DataLogger(category: "gemini")
+
+    /// Status and message of an error response of the API. They describe the request, never the conversation.
+    static func errorSummary(of data: Data) -> String {
+        guard let detail = try? JSONDecoder().decode(GeminiErrorDTO.self, from: data).error else {
+            return String(data: data.prefix(300), encoding: .utf8) ?? "\(data.count) bytes"
+        }
+        return "\(detail.status ?? "-"): \(detail.message ?? "-")"
+    }
+
     /// Number of earlier messages sent with each question.
     static let historyLimit = 40
     /// Takes the place of an older image, so the model knows there was one. Only the latest image is sent.
