@@ -29,8 +29,10 @@ private extension DSTextField {
     var field: some View {
         if isSecure {
             SecureField(text, text: $value)
-                .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
+                #if os(iOS)
+                .textInputAutocapitalization(.never)
+                #endif
         } else {
             TextField(text, text: $value)
         }

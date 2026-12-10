@@ -36,7 +36,8 @@ Custom fonts named in the tokens must be added to the app bundle (`.ttf`/`.otf`)
 | `DSToggle(_:isOn:)` | Switch with a label. |
 | `DSSectionHeader(_:)` | Header above a group of rows. |
 | `DSListRow(_:subtitle:badge:value:showsChevron:isSelected:)` | Row in a list. `badge` adds a `DSBadge` at the start; `value` is a trailing status («Connected»); `isSelected` shows a checkmark on the chosen option of a list. |
-| `DSListGroup(_:separatorInset:row:)` | Rounded surface that groups rows, with separators between them. `.badge` aligns them with the text of rows that have a badge. |
+| `DSListGroup(_:separatorInset:row:lastRow:)` | Rounded surface that groups rows, with separators between them. `.badge` aligns them with the text of rows that have a badge. `lastRow` (optional) closes the group and shows even with no rows. |
+| `DSListAddRow(_:action:)` | Last row of a list that adds an item: round accent badge with a plus and the action in accent. |
 | `DSBadge(_:tint:)` | Square identity badge with an initial. `tint`: `.mustard`, `.cobalt`, `.moss`, `.mahogany`. |
 | `DSCard { … }` | Groups content on a surface. |
 | `DSBarButton(_:action:)` | Text button of a navigation bar («Save»), tinted with `accent`; secondary when disabled. |

@@ -8,6 +8,11 @@ struct ProviderSelectorViewData: Equatable, Sendable {
         case device
         case cloud
         case local
+
+        /// Whether the user can add providers of this location. Its section shows even when it is empty.
+        var acceptsNewProviders: Bool {
+            self == .local
+        }
     }
 
     /// Identity color of a provider's badge.

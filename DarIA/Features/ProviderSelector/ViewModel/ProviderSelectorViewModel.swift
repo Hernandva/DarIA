@@ -28,6 +28,8 @@ final class ProviderSelectorViewModel {
     private(set) var keySaveFailed = false
     /// True while the key is being saved.
     private(set) var isSavingKey = false
+    /// True while the notice that adding machines is not available yet is shown.
+    var isShowingAddUnavailable = false
 
     private let useCase: any ProviderSelectorUseCaseProtocol
 
@@ -36,12 +38,13 @@ final class ProviderSelectorViewModel {
         self.useCase = dependencies.resolveUseCase()
     }
 
-    /// Providers grouped by location, without empty sections.
+    /// Providers grouped by location. Empty sections are left out, except those where the user can add one.
     var sections: [ProviderSelectorViewData.Section] {
         let options = viewData.providers?.options ?? []
         return ProviderSelectorViewData.Location.allCases.compactMap { location in
             let providers = options.filter { $0.location == location }
-            return providers.isEmpty ? nil : ProviderSelectorViewData.Section(location: location, providers: providers)
+            guard !providers.isEmpty || location.acceptsNewProviders else { return nil }
+            return ProviderSelectorViewData.Section(location: location, providers: providers)
         }
     }
 
@@ -75,6 +78,11 @@ final class ProviderSelectorViewModel {
         } else {
             pendingID = provider.id
         }
+    }
+
+    /// Adding a provider (a local machine) is not available yet: it only tells the user so.
+    func addProvider(in location: ProviderSelectorViewData.Location) {
+        isShowingAddUnavailable = true
     }
 
     func openKeyEntry(for provider: ProviderSelectorViewData.Provider) {

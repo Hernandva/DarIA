@@ -28,6 +28,14 @@ struct ProviderSelectorView: View {
         .sheet(item: keyEntry) { provider in
             ProviderSelectorAPIKeySheet(viewModel: viewModel, provider: provider)
         }
+        .alert(
+            String(localized: "providerSelector.addUnavailable.title"),
+            isPresented: $viewModel.isShowingAddUnavailable
+        ) {
+            Button(String(localized: "providerSelector.addUnavailable.ok"), role: .cancel) {}
+        } message: {
+            Text(forKey: "providerSelector.addUnavailable.message", value: "Coming soon.")
+        }
         .task { await viewModel.load() }
     }
 }
@@ -41,8 +49,17 @@ private extension ProviderSelectorView {
             ForEach(viewModel.sections) { section in
                 VStack(alignment: .leading, spacing: DSSpacing.small) {
                     DSSectionHeader().localized(Self.headerKey(for: section.location))
-                    DSListGroup(section.providers, separatorInset: .badge) { provider in
-                        row(for: provider)
+                    if section.location.acceptsNewProviders {
+                        DSListGroup(section.providers, separatorInset: .badge) { provider in
+                            row(for: provider)
+                        } lastRow: {
+                            DSListAddRow { viewModel.addProvider(in: section.location) }
+                                .localized("providerSelector.addMachine")
+                        }
+                    } else {
+                        DSListGroup(section.providers, separatorInset: .badge) { provider in
+                            row(for: provider)
+                        }
                     }
                     DSText(style: .caption).localized(Self.footerKey(for: section.location))
                         .padding(.horizontal, DSSpacing.medium)
