@@ -33,6 +33,8 @@ struct ProviderSelectorViewData: Equatable, Sendable {
         var hasAPIKey: Bool
         /// Page where the user creates an API key, if the provider needs one.
         var apiKeyURL: URL?
+        /// Name of the site of `apiKeyURL`, shown in the API key sheet.
+        var apiKeySite: String?
 
         /// Whether choosing it first asks for an API key.
         var needsAPIKey: Bool {

@@ -113,6 +113,8 @@ private extension ChatUseCase {
             ChatViewData.Connection(providerID: provider.kind.rawValue, name: "Apple Intelligence", kind: .device)
         case .gemini:
             ChatViewData.Connection(providerID: provider.kind.rawValue, name: "Gemini", kind: .cloud)
+        case .claude:
+            ChatViewData.Connection(providerID: provider.kind.rawValue, name: "Claude", kind: .cloud)
         }
     }
 
@@ -136,8 +138,8 @@ private extension ChatUseCase {
         case .conversationTooLong: .conversationTooLong
         case .unsupportedLanguage: .unsupportedLanguage
         case .imagesNotSupported: .imagesNotSupported
-        case .missingAPIKey, .authenticationFailed, .invalidAPIKey, .quotaExceeded, .connectionFailed,
-             .providerOverloaded:
+        case .missingAPIKey, .authenticationFailed, .invalidAPIKey, .quotaExceeded, .insufficientCredit,
+             .connectionFailed, .providerOverloaded:
             accessFailure(from: error)
         case .unsupportedProvider, .missingQuestion: .unknown
         }
@@ -150,6 +152,7 @@ private extension ChatUseCase {
         case .authenticationFailed: .authenticationFailed
         case .invalidAPIKey: .invalidAPIKey
         case .quotaExceeded: .quotaExceeded
+        case .insufficientCredit: .insufficientCredit
         case .providerOverloaded: .modelOverloaded
         default: .connectionFailed
         }

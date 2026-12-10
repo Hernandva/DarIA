@@ -273,6 +273,23 @@
         }
       }
     },
+    "chat.error.insufficientCredit" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The account of your API key has no credit left. Add credit or choose another model."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La cuenta de tu clave de API no tiene saldo. Añade saldo o elige otro modelo."
+          }
+        }
+      }
+    },
     "chat.error.invalidAPIKey" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -670,13 +687,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Paste your API key. You can create one for free in Google AI Studio."
+            "value" : "Paste your API key. You can create one in %@."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pega tu clave de API. Puedes crear una gratis en Google AI Studio."
+            "value" : "Pega tu clave de API. Puedes crearla en %@."
           }
         }
       }

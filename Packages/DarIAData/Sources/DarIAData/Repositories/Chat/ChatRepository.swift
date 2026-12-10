@@ -62,7 +62,8 @@ extension ChatRepository {
     static var defaultServices: [ChatProvider.Kind: any ChatProviderService] {
         [
             .appleIntelligence: AppleChatService(source: OnDeviceModelSource()),
-            .gemini: GeminiChatService(transport: NetworkClient.shared, keys: ProviderKeyStore.shared)
+            .gemini: GeminiChatService(transport: NetworkClient.shared, keys: ProviderKeyStore.shared),
+            .claude: ClaudeChatService(transport: NetworkClient.shared, keys: ProviderKeyStore.shared)
         ]
     }
 }

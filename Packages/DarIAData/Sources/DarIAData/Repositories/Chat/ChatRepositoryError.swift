@@ -33,6 +33,8 @@ public enum ChatRepositoryError: Error, Equatable, Sendable {
     case invalidAPIKey
     /// The API key ran out of quota or sent too many requests. Free keys have daily limits.
     case quotaExceeded
+    /// The account of the API key has no credit left to pay for the request.
+    case insufficientCredit
     /// The provider could not be reached or did not answer: no connection or a server error.
     case connectionFailed
     /// The provider is answering but its model is overloaded right now. Trying again later usually works.

@@ -39,6 +39,8 @@ struct ChatViewData: Equatable, Sendable {
         case invalidAPIKey
         /// The API key ran out of quota.
         case quotaExceeded
+        /// The account of the API key has no credit left.
+        case insufficientCredit
         /// The provider could not be reached.
         case connectionFailed
         /// The model of the provider is overloaded right now.

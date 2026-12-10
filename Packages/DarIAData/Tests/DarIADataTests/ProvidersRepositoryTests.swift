@@ -14,7 +14,7 @@ struct ProvidersRepositoryTests {
         let repository = makeRepository()
         try await repository.save(ProvidersTestRequest(providers: [.gemini], selected: .gemini))
         let response = try await repository.fetch()
-        #expect(response.providers == [.gemini, .appleIntelligence])
+        #expect(response.providers == [.gemini, .appleIntelligence, .claude])
         #expect(response.selected == .gemini)
     }
 
@@ -23,7 +23,7 @@ struct ProvidersRepositoryTests {
         let request = ProvidersTestRequest(providers: [.appleIntelligence], selected: .appleIntelligence)
         try await repository.save(request)
         let response = try await repository.fetch()
-        #expect(response.providers == [.appleIntelligence, .gemini])
+        #expect(response.providers == [.appleIntelligence, .gemini, .claude])
         #expect(response.selected == .appleIntelligence)
     }
 

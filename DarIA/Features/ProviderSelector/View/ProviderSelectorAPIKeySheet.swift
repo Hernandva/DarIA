@@ -10,7 +10,9 @@ struct ProviderSelectorAPIKeySheet: View {
     var body: some View {
         DSScreen {
             DSText(title, style: .title)
-            DSText(style: .body).localized("providerSelector.keySheet.message")
+            if let site = provider.apiKeySite {
+                DSText(message(site: site), style: .body)
+            }
             DSTextField(value: $viewModel.apiKeyDraft, isSecure: true)
                 .localized("providerSelector.keySheet.placeholder")
             DSText(style: .caption).localized("providerSelector.keySheet.footer")
@@ -34,5 +36,9 @@ struct ProviderSelectorAPIKeySheet: View {
 private extension ProviderSelectorAPIKeySheet {
     var title: String {
         String(format: String(localized: "providerSelector.keySheet.title"), provider.name)
+    }
+
+    func message(site: String) -> String {
+        String(format: String(localized: "providerSelector.keySheet.message"), site)
     }
 }

@@ -108,7 +108,20 @@ private extension ProviderSelectorUseCase {
                 badgeColor: .moss,
                 requiresAPIKey: true,
                 hasAPIKey: hasAPIKey,
-                apiKeyURL: URL(string: "https://aistudio.google.com/apikey")
+                apiKeyURL: URL(string: "https://aistudio.google.com/apikey"),
+                apiKeySite: "Google AI Studio"
+            )
+        case .claude:
+            ProviderSelectorViewData.Provider(
+                id: kind.rawValue,
+                name: "Claude",
+                location: .cloud,
+                initial: "C",
+                badgeColor: .mustard,
+                requiresAPIKey: true,
+                hasAPIKey: hasAPIKey,
+                apiKeyURL: URL(string: "https://platform.claude.com/settings/keys"),
+                apiKeySite: "Claude Console"
             )
         }
     }

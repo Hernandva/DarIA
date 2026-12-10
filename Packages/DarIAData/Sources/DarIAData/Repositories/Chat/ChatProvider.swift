@@ -9,10 +9,12 @@ public struct ChatProvider: Hashable, Sendable {
         case appleIntelligence
         /// Google's Gemini, through the Gemini API. Needs an API key of the user.
         case gemini
+        /// Anthropic's Claude, through the Claude API. Needs an API key of the user.
+        case claude
 
         /// Whether the provider needs an API key of the user, saved with `ProvidersRepositoryProtocol.saveAPIKey`.
         public var requiresAPIKey: Bool {
-            self == .gemini
+            self != .appleIntelligence
         }
     }
 
@@ -25,4 +27,5 @@ public struct ChatProvider: Hashable, Sendable {
     /// Provider used when the app opens.
     public static let appleIntelligence = ChatProvider(kind: .appleIntelligence)
     public static let gemini = ChatProvider(kind: .gemini)
+    public static let claude = ChatProvider(kind: .claude)
 }
