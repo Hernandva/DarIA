@@ -16,7 +16,7 @@ struct GeminiChatServiceTests {
         #expect(response.text == "Plan B. Obviously.")
         #expect(await transport.lastHeaders["x-goog-api-key"] == "secret")
         #expect(await transport.lastURL?.absoluteString
-            == "https://generativelanguage.googleapis.com/v1beta/models/gemini-4-hydrogen:generateContent")
+            == "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent")
         let body = try #require(await transport.lastBody)
         let json = try #require(try JSONSerialization.jsonObject(with: body) as? [String: Any])
         let contents = try #require(json["contents"] as? [[String: Any]])

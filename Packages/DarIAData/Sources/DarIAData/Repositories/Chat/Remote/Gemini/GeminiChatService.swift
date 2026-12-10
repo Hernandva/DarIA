@@ -6,7 +6,7 @@ import Foundation
 struct GeminiChatService: ChatProviderService {
     static let configuration = RepositoryConfiguration(
         baseURL: "https://generativelanguage.googleapis.com/v1beta",
-        serviceNames: ["models/gemini-4-hydrogen:generateContent"]
+        serviceNames: ["models/gemini-3.8-flash:generateContent"]
     )
 
     let transport: any HTTPTransport
