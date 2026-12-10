@@ -7,6 +7,13 @@ public struct ChatProvider: Hashable, Sendable {
     public enum Kind: String, Hashable, Sendable, CaseIterable {
         /// On-device model of Apple Intelligence, through the Foundation Models framework.
         case appleIntelligence
+        /// Google's Gemini, through the Gemini API. Needs an API key of the user.
+        case gemini
+
+        /// Whether the provider needs an API key of the user, saved with `ProvidersRepositoryProtocol.saveAPIKey`.
+        public var requiresAPIKey: Bool {
+            self == .gemini
+        }
     }
 
     public let kind: Kind
@@ -17,4 +24,5 @@ public struct ChatProvider: Hashable, Sendable {
 
     /// Provider used when the app opens.
     public static let appleIntelligence = ChatProvider(kind: .appleIntelligence)
+    public static let gemini = ChatProvider(kind: .gemini)
 }

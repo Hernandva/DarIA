@@ -4,17 +4,26 @@ import Testing
 
 struct ProvidersRepositoryTests {
     @Test func fetchReturnsEveryProviderWithTheDefaultSelectedWhenNothingIsSaved() async throws {
-        let repository = ProvidersRepository(storage: ProvidersStorage(store: MemoryStore()))
+        let repository = makeRepository()
         let response = try await repository.fetch()
         #expect(response.providers == ChatProvider.Kind.allCases)
         #expect(response.selected == ChatProvider.appleIntelligence.kind)
     }
 
     @Test func savedSelectionIsReadBack() async throws {
-        let repository = ProvidersRepository(storage: ProvidersStorage(store: MemoryStore()))
-        try await repository.save(ProvidersTestRequest(providers: [.appleIntelligence], selected: .appleIntelligence))
+        let repository = makeRepository()
+        try await repository.save(ProvidersTestRequest(providers: [.gemini], selected: .gemini))
         let response = try await repository.fetch()
-        #expect(response.providers == [.appleIntelligence])
+        #expect(response.providers == [.gemini, .appleIntelligence])
+        #expect(response.selected == .gemini)
+    }
+
+    @Test func savedProvidersKeepTheirOrderAndGetTheNewOnesAtTheEnd() async throws {
+        let repository = makeRepository()
+        let request = ProvidersTestRequest(providers: [.appleIntelligence], selected: .appleIntelligence)
+        try await repository.save(request)
+        let response = try await repository.fetch()
+        #expect(response.providers == [.appleIntelligence, .gemini])
         #expect(response.selected == .appleIntelligence)
     }
 
@@ -22,17 +31,43 @@ struct ProvidersRepositoryTests {
         let store = MemoryStore()
         let stored = Data(#"{"providers":["retired","appleIntelligence"],"selected":"retired"}"#.utf8)
         try await store.write(stored, key: ProvidersStorage.key)
-        let response = try await ProvidersRepository(storage: ProvidersStorage(store: store)).fetch()
+        let repository = ProvidersRepository(storage: ProvidersStorage(store: store), keys: MemoryKeyStore())
+        let response = try await repository.fetch()
         #expect(response.providers == ChatProvider.Kind.allCases)
         #expect(response.selected == ChatProvider.appleIntelligence.kind)
     }
 
+    @Test func savesAndDeletesAnAPIKey() async throws {
+        let repository = makeRepository()
+        #expect(try await repository.hasAPIKey(for: .gemini) == false)
+
+        try await repository.saveAPIKey("  secret  ", for: .gemini)
+        #expect(try await repository.hasAPIKey(for: .gemini))
+
+        try await repository.deleteAPIKey(for: .gemini)
+        #expect(try await repository.hasAPIKey(for: .gemini) == false)
+    }
+
+    @Test func deletingTheKeyOfTheSelectedProviderSelectsTheDefaultOne() async throws {
+        let repository = makeRepository()
+        try await repository.saveAPIKey("secret", for: .gemini)
+        try await repository.save(ProvidersTestRequest(providers: ChatProvider.Kind.allCases, selected: .gemini))
+
+        try await repository.deleteAPIKey(for: .gemini)
+
+        #expect(try await repository.fetch().selected == ChatProvider.appleIntelligence.kind)
+    }
+
     @Test func deleteRestoresTheInitialValue() async throws {
-        let repository = ProvidersRepository(storage: ProvidersStorage(store: MemoryStore()))
+        let repository = makeRepository()
         try await repository.save(ProvidersTestRequest(providers: [.appleIntelligence], selected: .appleIntelligence))
         try await repository.delete()
         #expect(try await repository.fetch().providers == ChatProvider.Kind.allCases)
     }
+}
+
+private func makeRepository() -> ProvidersRepository {
+    ProvidersRepository(storage: ProvidersStorage(store: MemoryStore()), keys: MemoryKeyStore())
 }
 
 private struct ProvidersTestRequest: ProvidersRequestProtocol {

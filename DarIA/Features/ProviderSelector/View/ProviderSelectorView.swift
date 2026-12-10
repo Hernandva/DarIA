@@ -25,6 +25,9 @@ struct ProviderSelectorView: View {
         }
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { toolbar }
+        .sheet(item: keyEntry) { provider in
+            ProviderSelectorAPIKeySheet(viewModel: viewModel, provider: provider)
+        }
         .task { await viewModel.load() }
     }
 }
@@ -55,10 +58,33 @@ private extension ProviderSelectorView {
             DSListRow(
                 provider.name,
                 badge: DSBadge(provider.initial, tint: Self.tint(for: provider.badgeColor)),
+                value: Self.status(of: provider),
                 isSelected: viewModel.isSelected(provider)
             )
         }
         .buttonStyle(.plain)
+        .contextMenu {
+            if provider.hasAPIKey {
+                Button(String(localized: "providerSelector.menu.changeKey"), systemImage: "key") {
+                    viewModel.openKeyEntry(for: provider)
+                }
+                Button(String(localized: "providerSelector.menu.deleteKey"), systemImage: "trash", role: .destructive) {
+                    Task { await viewModel.deleteAPIKey(of: provider) }
+                }
+            }
+        }
+    }
+
+    /// Opens the API key sheet for `viewModel.keyEntry`; swiping it down closes it.
+    var keyEntry: Binding<ProviderSelectorViewData.Provider?> {
+        Binding(get: { viewModel.keyEntry }, set: { if $0 == nil { viewModel.closeKeyEntry() } })
+    }
+
+    /// «Add» while a provider still needs its API key, «Connected» once it has one.
+    static func status(of provider: ProviderSelectorViewData.Provider) -> String? {
+        guard provider.requiresAPIKey else { return nil }
+        let key = provider.hasAPIKey ? "providerSelector.status.connected" : "providerSelector.status.add"
+        return String(localized: String.LocalizationValue(key))
     }
 
     @ToolbarContentBuilder

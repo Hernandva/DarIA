@@ -63,17 +63,6 @@ struct ChatRepositoryTests {
     }
 }
 
-private struct ChatMessageStub: ChatMessageProtocol {
-    let role: ChatRole
-    let text: String
-    var imageData: Data?
-}
-
-private struct ChatRequestStub: ChatRequestProtocol {
-    var provider = ChatProvider.appleIntelligence
-    let messages: [any ChatMessageProtocol]
-}
-
 private actor ChatServiceSpy: ChatProviderService {
     private let reply: String
     private(set) var received: ChatRequestDAO?

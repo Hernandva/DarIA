@@ -27,6 +27,17 @@ struct ProviderSelectorViewData: Equatable, Sendable {
         /// Letter shown in the badge of the provider.
         var initial: String
         var badgeColor: BadgeColor
+        /// Whether the provider needs an API key of the user before it can be chosen.
+        var requiresAPIKey: Bool
+        /// Whether the user saved an API key for it. Always false when it needs none.
+        var hasAPIKey: Bool
+        /// Page where the user creates an API key, if the provider needs one.
+        var apiKeyURL: URL?
+
+        /// Whether choosing it first asks for an API key.
+        var needsAPIKey: Bool {
+            requiresAPIKey && !hasAPIKey
+        }
     }
 
     /// Providers returned by `ProviderSelectorUseCase`, with the one the conversation is held with.

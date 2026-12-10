@@ -20,6 +20,23 @@ enum RequestMethod: Sendable {
     }
 }
 
+/// Status code and body of an HTTP response, for services that read the body of error responses too.
+struct HTTPResponse: Sendable {
+    let statusCode: Int
+    let data: Data
+}
+
+/// Sends a request and returns the raw response, whatever its status. Lets tests replace the network.
+protocol HTTPTransport: Sendable {
+    /// Throws only when no response arrived (no connection, timeout, cancellation).
+    func send<Body: Encodable & Sendable>(
+        _ url: URL,
+        method: RequestMethod,
+        body: Body,
+        headers: [String: String]
+    ) async throws -> HTTPResponse
+}
+
 /// The only type in the project that talks to Alamofire.
 /// Repositories receive it in their initialiser so tests can inject a session with stubbed responses.
 public final class NetworkClient: @unchecked Sendable {
@@ -53,5 +70,30 @@ public final class NetworkClient: @unchecked Sendable {
             .validate()
             .serializingDecodable(Response.self)
             .value
+    }
+}
+
+extension NetworkClient: HTTPTransport {
+    func send<Body: Encodable & Sendable>(
+        _ url: URL,
+        method: RequestMethod,
+        body: Body,
+        headers: [String: String]
+    ) async throws -> HTTPResponse {
+        let response = await session
+            .request(
+                url,
+                method: method.alamofireMethod,
+                parameters: body,
+                encoder: JSONParameterEncoder.default,
+                headers: HTTPHeaders(headers)
+            )
+            .serializingData(emptyResponseCodes: Set(200..<600))
+            .response
+        guard let httpResponse = response.response else {
+            if Task.isCancelled { throw CancellationError() }
+            throw response.error ?? URLError(.badServerResponse)
+        }
+        return HTTPResponse(statusCode: httpResponse.statusCode, data: response.data ?? Data())
     }
 }

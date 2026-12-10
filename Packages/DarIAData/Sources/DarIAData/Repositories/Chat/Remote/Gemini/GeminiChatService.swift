@@ -1,0 +1,137 @@
+import Foundation
+
+/// Answers with Google's Gemini through the `generateContent` call of the Gemini API, including questions about
+/// images. The API key of the user is read from `ProviderKeyStore`, behind Face ID / Touch ID.
+/// It keeps no state: every call sends the persona and the conversation.
+struct GeminiChatService: ChatProviderService {
+    static let configuration = RepositoryConfiguration(
+        baseURL: "https://generativelanguage.googleapis.com/v1beta",
+        serviceNames: ["models/gemini-4-hydrogen:generateContent"]
+    )
+
+    let transport: any HTTPTransport
+    let keys: any ProviderKeyStoring
+
+    func send(_ request: ChatRequestDAO) async throws -> ChatResponseDAO {
+        let key = try await apiKey()
+        let url = try Self.configuration.url(for: Self.configuration.serviceNames[0])
+        let response: HTTPResponse
+        do {
+            response = try await transport.send(
+                url,
+                method: .post,
+                body: Self.body(for: request),
+                headers: ["x-goog-api-key": key]
+            )
+        } catch is CancellationError {
+            throw CancellationError()
+        } catch {
+            throw ChatRepositoryError.connectionFailed
+        }
+        guard (200..<300).contains(response.statusCode) else {
+            throw Self.error(statusCode: response.statusCode, data: response.data)
+        }
+        return try ChatResponseDAO(modelText: Self.reply(from: response.data))
+    }
+}
+
+extension GeminiChatService {
+    /// Number of earlier messages sent with each question.
+    static let historyLimit = 40
+    /// Takes the place of an older image, so the model knows there was one. Only the latest image is sent.
+    static let omittedImageNote = "[The user attached an image here.]"
+    /// Finish reasons of an answer the model stopped for safety or policy reasons.
+    static let blockedReasons: Set = ["SAFETY", "RECITATION", "PROHIBITED_CONTENT", "BLOCKLIST", "SPII", "IMAGE_SAFETY"]
+
+    static func body(for request: ChatRequestDAO) -> GeminiRequestDTO {
+        let history = Array(request.history.suffix(historyLimit))
+        // When the question has no image, the latest image of the history is the one the user is talking about.
+        let imageIndex = request.question.imageData == nil ? history.lastIndex { $0.imageData != nil } : nil
+        var contents = history.enumerated().map { index, message in
+            content(for: message, includesImage: index == imageIndex)
+        }
+        var question = content(for: request.question, includesImage: true)
+        if request.question.text.isEmpty {
+            question.parts.append(GeminiRequestDTO.Part(text: ChatPersona.imageOnlyPrompt))
+        }
+        contents.append(question)
+        return GeminiRequestDTO(
+            systemInstruction: GeminiRequestDTO.Content(parts: [GeminiRequestDTO.Part(text: ChatPersona.instructions)]),
+            contents: contents
+        )
+    }
+
+    static func reply(from data: Data) throws -> String {
+        let response = try JSONDecoder().decode(GeminiResponseDTO.self, from: data)
+        if response.promptFeedback?.blockReason != nil { throw ChatRepositoryError.contentRejected }
+        let candidate = response.candidates?.first
+        let text = (candidate?.content?.parts ?? [])
+            .filter { $0.thought != true }
+            .compactMap(\.text)
+            .joined()
+        guard text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return text }
+        if let reason = candidate?.finishReason, blockedReasons.contains(reason) {
+            throw ChatRepositoryError.contentRejected
+        }
+        throw GeminiServiceError.emptyReply
+    }
+
+    static func error(statusCode: Int, data: Data) -> any Error {
+        let detail = (try? JSONDecoder().decode(GeminiErrorDTO.self, from: data))?.error
+        let message = detail?.message?.lowercased() ?? ""
+        switch statusCode {
+        case 401, 403:
+            return ChatRepositoryError.invalidAPIKey
+        case 429:
+            return ChatRepositoryError.quotaExceeded
+        case 400 where message.contains("api key"):
+            return ChatRepositoryError.invalidAPIKey
+        case 400 where message.contains("token") && message.contains("exceed"):
+            return ChatRepositoryError.conversationTooLong
+        case 500...:
+            return ChatRepositoryError.connectionFailed
+        default:
+            return GeminiServiceError.http(statusCode, detail?.status)
+        }
+    }
+}
+
+/// Failures of the Gemini API with no meaning for the app, which shows them as an unknown error.
+enum GeminiServiceError: Error, Equatable {
+    case http(Int, String?)
+    case emptyReply
+}
+
+private extension GeminiChatService {
+    func apiKey() async throws -> String {
+        let key: String?
+        do {
+            key = try await keys.key(for: .gemini)
+        } catch LocalStoreError.authenticationFailed {
+            throw ChatRepositoryError.authenticationFailed
+        }
+        guard let key, !key.isEmpty else { throw ChatRepositoryError.missingAPIKey }
+        return key
+    }
+
+    static func content(for message: ChatRequestDAO.Message, includesImage: Bool) -> GeminiRequestDTO.Content {
+        var parts: [GeminiRequestDTO.Part] = []
+        if let imageData = message.imageData {
+            parts.append(includesImage ? imagePart(for: imageData) : GeminiRequestDTO.Part(text: omittedImageNote))
+        }
+        if !message.text.isEmpty {
+            parts.append(GeminiRequestDTO.Part(text: message.text))
+        }
+        return GeminiRequestDTO.Content(role: message.role == .user ? "user" : "model", parts: parts)
+    }
+
+    static func imagePart(for data: Data) -> GeminiRequestDTO.Part {
+        let inlineData = GeminiRequestDTO.InlineData(mimeType: mimeType(of: data), data: data.base64EncodedString())
+        return GeminiRequestDTO.Part(inlineData: inlineData)
+    }
+
+    /// The app sends JPEG, but a PNG is recognised too by its signature.
+    static func mimeType(of data: Data) -> String {
+        data.starts(with: [0x89, 0x50, 0x4E, 0x47]) ? "image/png" : "image/jpeg"
+    }
+}

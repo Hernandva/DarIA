@@ -35,3 +35,6 @@ private extension ProvidersResponseDAO {
         case selected
     }
 }
+
+/// Lets the repository save a value it read, after changing it.
+extension ProvidersResponseDAO: ProvidersRequestProtocol {}

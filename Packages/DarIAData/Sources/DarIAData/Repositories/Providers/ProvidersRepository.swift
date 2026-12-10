@@ -9,6 +9,13 @@ public protocol ProvidersRepositoryProtocol: Sendable {
     func save(_ request: some ProvidersRequestProtocol) async throws
     /// Removes the stored value, so the next `fetch()` returns the initial one.
     func delete() async throws
+    /// Whether the user saved an API key for the provider. Never asks for Face ID / Touch ID.
+    func hasAPIKey(for kind: ChatProvider.Kind) async throws -> Bool
+    /// Saves the API key of the provider in the Keychain, behind Face ID / Touch ID, replacing the previous one.
+    /// Throws `LocalStoreError.authenticationFailed` when the device has no biometrics or passcode set up.
+    func saveAPIKey(_ key: String, for kind: ChatProvider.Kind) async throws
+    /// Removes the API key of the provider. If it was the selected provider, the default one is selected.
+    func deleteAPIKey(for kind: ChatProvider.Kind) async throws
 }
 
 /// Keeps on the device, in the Keychain, the providers the user can choose from and the selected one, which
@@ -17,14 +24,17 @@ public protocol ProvidersRepositoryProtocol: Sendable {
 ///       -> ProvidersResponseDAO -> ProvidersResponseProtocol.
 public final class ProvidersRepository: ProvidersRepositoryProtocol {
     private let storage: any ProvidersStorageProtocol
+    private let keys: any ProviderKeyStoring
 
     public init() {
         storage = ProvidersStorage()
+        keys = ProviderKeyStore.shared
     }
 
-    /// Lets tests inject another storage.
-    init(storage: any ProvidersStorageProtocol) {
+    /// Lets tests inject another storage and key store.
+    init(storage: any ProvidersStorageProtocol, keys: any ProviderKeyStoring) {
         self.storage = storage
+        self.keys = keys
     }
 
     public func fetch() async throws -> any ProvidersResponseProtocol {
@@ -37,5 +47,24 @@ public final class ProvidersRepository: ProvidersRepositoryProtocol {
 
     public func delete() async throws {
         try await storage.remove()
+    }
+
+    public func hasAPIKey(for kind: ChatProvider.Kind) async throws -> Bool {
+        try await keys.hasKey(for: kind)
+    }
+
+    public func saveAPIKey(_ key: String, for kind: ChatProvider.Kind) async throws {
+        try await keys.save(key.trimmingCharacters(in: .whitespacesAndNewlines), for: kind)
+    }
+
+    public func deleteAPIKey(for kind: ChatProvider.Kind) async throws {
+        try await keys.remove(for: kind)
+        let current = try await fetch()
+        guard current.selected == kind else { return }
+        let initial = ProvidersResponseDAO.initial
+        try await storage.save(ProvidersRequestDAO(ProvidersResponseDAO(
+            providers: current.providers,
+            selected: initial.selected
+        )))
     }
 }

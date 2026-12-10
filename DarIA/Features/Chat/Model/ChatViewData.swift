@@ -31,6 +31,16 @@ struct ChatViewData: Equatable, Sendable {
         case unsupportedLanguage
         case imagesNotSupported
         case imageUnreadable
+        /// The provider needs an API key and none is saved.
+        case missingAPIKey
+        /// Face ID / Touch ID was cancelled or failed, so the API key stayed locked.
+        case authenticationFailed
+        /// The provider rejected the API key.
+        case invalidAPIKey
+        /// The API key ran out of quota.
+        case quotaExceeded
+        /// The provider could not be reached.
+        case connectionFailed
         case unknown
     }
 

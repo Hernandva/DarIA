@@ -60,6 +60,9 @@ private extension ChatRepository {
 extension ChatRepository {
     /// Add here the service of each new provider. Internal so tests can check every provider has one.
     static var defaultServices: [ChatProvider.Kind: any ChatProviderService] {
-        [.appleIntelligence: AppleChatService(source: OnDeviceModelSource())]
+        [
+            .appleIntelligence: AppleChatService(source: OnDeviceModelSource()),
+            .gemini: GeminiChatService(transport: NetworkClient.shared, keys: ProviderKeyStore.shared)
+        ]
     }
 }

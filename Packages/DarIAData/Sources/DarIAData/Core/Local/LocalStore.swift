@@ -16,4 +16,6 @@ public enum LocalStoreError: Error, Equatable, Sendable {
     case notFound(String)
     /// A Keychain call failed with this `OSStatus`.
     case keychain(Int32)
+    /// The user cancelled or failed Face ID / Touch ID, or the device has no biometrics set up.
+    case authenticationFailed
 }

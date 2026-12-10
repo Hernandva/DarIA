@@ -25,4 +25,14 @@ public enum ChatRepositoryError: Error, Equatable, Sendable {
     case conversationTooLong
     /// The model does not support the language of the conversation.
     case unsupportedLanguage
+    /// The provider needs an API key and none has been saved.
+    case missingAPIKey
+    /// The user cancelled or failed Face ID / Touch ID, so the API key could not be read.
+    case authenticationFailed
+    /// The provider rejected the API key: it is wrong, revoked or has no access to the model.
+    case invalidAPIKey
+    /// The API key ran out of quota or sent too many requests. Free keys have daily limits.
+    case quotaExceeded
+    /// The provider could not be reached or did not answer: no connection or a server error.
+    case connectionFailed
 }

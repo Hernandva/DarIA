@@ -180,7 +180,20 @@ private extension ChatView {
         case .unsupportedLanguage: "chat.error.unsupportedLanguage"
         case .imagesNotSupported: "chat.error.imagesNotSupported"
         case .imageUnreadable: "chat.error.imageUnreadable"
+        case .missingAPIKey, .authenticationFailed, .invalidAPIKey, .quotaExceeded, .connectionFailed:
+            accessKey(for: failure)
         case .unknown: "chat.error.unknown"
+        }
+    }
+
+    /// Texts of the failures of providers reached over the network with an API key.
+    static func accessKey(for failure: ChatViewData.ReplyFailure) -> String {
+        switch failure {
+        case .missingAPIKey: "chat.error.missingAPIKey"
+        case .authenticationFailed: "chat.error.authenticationFailed"
+        case .invalidAPIKey: "chat.error.invalidAPIKey"
+        case .quotaExceeded: "chat.error.quotaExceeded"
+        default: "chat.error.connectionFailed"
         }
     }
 

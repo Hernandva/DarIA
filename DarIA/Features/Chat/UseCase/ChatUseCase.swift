@@ -111,6 +111,8 @@ private extension ChatUseCase {
         switch provider.kind {
         case .appleIntelligence:
             ChatViewData.Connection(providerID: provider.kind.rawValue, name: "Apple Intelligence", kind: .device)
+        case .gemini:
+            ChatViewData.Connection(providerID: provider.kind.rawValue, name: "Gemini", kind: .cloud)
         }
     }
 
@@ -134,7 +136,20 @@ private extension ChatUseCase {
         case .conversationTooLong: .conversationTooLong
         case .unsupportedLanguage: .unsupportedLanguage
         case .imagesNotSupported: .imagesNotSupported
+        case .missingAPIKey, .authenticationFailed, .invalidAPIKey, .quotaExceeded, .connectionFailed:
+            accessFailure(from: error)
         case .unsupportedProvider, .missingQuestion: .unknown
+        }
+    }
+
+    /// Failures of providers reached over the network with an API key.
+    static func accessFailure(from error: ChatRepositoryError) -> ChatViewData.ReplyFailure {
+        switch error {
+        case .missingAPIKey: .missingAPIKey
+        case .authenticationFailed: .authenticationFailed
+        case .invalidAPIKey: .invalidAPIKey
+        case .quotaExceeded: .quotaExceeded
+        default: .connectionFailed
         }
     }
 

@@ -39,6 +39,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: dev.hdvillamil.daria
         INFOPLIST_KEY_CFBundleDisplayName: "DarIA"
+        INFOPLIST_KEY_NSFaceIDUsageDescription: "DarIA uses Face ID to unlock the API keys of your providers."
         GENERATE_INFOPLIST_FILE: YES
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         SWIFT_EMIT_LOC_STRINGS: YES

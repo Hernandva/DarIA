@@ -1,17 +1,20 @@
 import SwiftUI
 
-/// Single-line text input. `text` is the placeholder, so `.localized(_:)` localises it.
+/// Single-line text input. `text` is the placeholder, so `.localized(_:)` localises it. `isSecure` hides what is
+/// typed and turns off autocorrection, for passwords and API keys.
 public struct DSTextField: View, DSLocalizableText {
     public var text: String
     @Binding private var value: String
+    private let isSecure: Bool
 
-    public init(_ placeholder: String = "", value: Binding<String>) {
+    public init(_ placeholder: String = "", value: Binding<String>, isSecure: Bool = false) {
         self.text = placeholder
         self._value = value
+        self.isSecure = isSecure
     }
 
     public var body: some View {
-        TextField(text, text: $value)
+        field
             .textFieldStyle(.plain)
             .font(DSFont.body)
             .foregroundStyle(DSColor.textPrimary)
@@ -21,7 +24,23 @@ public struct DSTextField: View, DSLocalizableText {
     }
 }
 
+private extension DSTextField {
+    @ViewBuilder
+    var field: some View {
+        if isSecure {
+            SecureField(text, text: $value)
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+        } else {
+            TextField(text, text: $value)
+        }
+    }
+}
+
 #Preview {
-    DSTextField("Email", value: .constant(""))
-        .padding()
+    VStack {
+        DSTextField("Email", value: .constant(""))
+        DSTextField("API key", value: .constant("secret"), isSecure: true)
+    }
+    .padding()
 }

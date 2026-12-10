@@ -32,10 +32,10 @@ Custom fonts named in the tokens must be added to the app bundle (`.ttf`/`.otf`)
 | `DSScreen { … }` | Root container of every screen: scroll view, background and margins. |
 | `DSText(_:style:color:)` | Any text. |
 | `DSButton(_:style:action:)` | Actions. Styles: `.primary`, `.secondary`, `.destructive`. |
-| `DSTextField(_:value:)` | Text input. The first parameter is the placeholder. |
+| `DSTextField(_:value:isSecure:)` | Text input. The first parameter is the placeholder. `isSecure` hides what is typed (passwords, API keys). |
 | `DSToggle(_:isOn:)` | Switch with a label. |
 | `DSSectionHeader(_:)` | Header above a group of rows. |
-| `DSListRow(_:subtitle:badge:showsChevron:isSelected:)` | Row in a list. `badge` adds a `DSBadge` at the start; `isSelected` shows a checkmark on the chosen option of a list. |
+| `DSListRow(_:subtitle:badge:value:showsChevron:isSelected:)` | Row in a list. `badge` adds a `DSBadge` at the start; `value` is a trailing status («Connected»); `isSelected` shows a checkmark on the chosen option of a list. |
 | `DSListGroup(_:separatorInset:row:)` | Rounded surface that groups rows, with separators between them. `.badge` aligns them with the text of rows that have a badge. |
 | `DSBadge(_:tint:)` | Square identity badge with an initial. `tint`: `.mustard`, `.cobalt`, `.moss`, `.mahogany`. |
 | `DSCard { … }` | Groups content on a surface. |

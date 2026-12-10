@@ -154,6 +154,40 @@
         }
       }
     },
+    "chat.error.authenticationFailed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your API key stays locked until you confirm with Face ID. Send the message again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu clave de API sigue bloqueada hasta que confirmes con Face ID. Vuelve a enviar el mensaje."
+          }
+        }
+      }
+    },
+    "chat.error.connectionFailed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The model could not be reached. Check your connection and try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se ha podido conectar con el modelo. Revisa tu conexión e inténtalo de nuevo."
+          }
+        }
+      }
+    },
     "chat.error.contentRejected" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -239,6 +273,40 @@
         }
       }
     },
+    "chat.error.invalidAPIKey" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The provider rejected your API key. Check it in Connections."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El proveedor ha rechazado tu clave de API. Revísala en Conexiones."
+          }
+        }
+      }
+    },
+    "chat.error.missingAPIKey" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This model needs your API key. Add it in Connections."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este modelo necesita tu clave de API. Añádela en Conexiones."
+          }
+        }
+      }
+    },
     "chat.error.modelDisabled" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -269,6 +337,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "El modelo todavía se está preparando. Inténtalo de nuevo en unos minutos."
+          }
+        }
+      }
+    },
+    "chat.error.quotaExceeded" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your API key has used up its quota for now. Try again later or choose another model."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu clave de API ha agotado su cupo por ahora. Inténtalo más tarde o elige otro modelo."
           }
         }
       }
@@ -511,6 +596,159 @@
         }
       }
     },
+    "providerSelector.keySheet.error" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The key could not be saved. This iPhone needs Face ID or Touch ID and a passcode turned on."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se ha podido guardar la clave. Este iPhone necesita Face ID o Touch ID y un código activados."
+          }
+        }
+      }
+    },
+    "providerSelector.keySheet.footer" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It is saved in this iPhone's keychain, protected with Face ID, and only sent to the provider."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se guarda en el llavero de este iPhone, protegida con Face ID, y solo se envía al proveedor."
+          }
+        }
+      }
+    },
+    "providerSelector.keySheet.getKey" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Get a key"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conseguir una clave"
+          }
+        }
+      }
+    },
+    "providerSelector.keySheet.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paste your API key. You can create one for free in Google AI Studio."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pega tu clave de API. Puedes crear una gratis en Google AI Studio."
+          }
+        }
+      }
+    },
+    "providerSelector.keySheet.placeholder" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "API key"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clave de API"
+          }
+        }
+      }
+    },
+    "providerSelector.keySheet.save" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save key"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardar clave"
+          }
+        }
+      }
+    },
+    "providerSelector.keySheet.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connect %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conectar %@"
+          }
+        }
+      }
+    },
+    "providerSelector.menu.changeKey" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change key"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambiar clave"
+          }
+        }
+      }
+    },
+    "providerSelector.menu.deleteKey" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete key"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminar clave"
+          }
+        }
+      }
+    },
     "providerSelector.save" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -579,6 +817,40 @@
         }
       }
     },
+    "providerSelector.status.add" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadir"
+          }
+        }
+      }
+    },
+    "providerSelector.status.connected" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connected"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conectado"
+          }
+        }
+      }
+    },
     "providerSelector.title" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -592,6 +864,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Conexiones"
+          }
+        }
+      }
+    },
+    "security.unlockAPIKey" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unlock your API key"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desbloquea tu clave de API"
           }
         }
       }
