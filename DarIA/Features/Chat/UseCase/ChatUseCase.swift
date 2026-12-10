@@ -4,8 +4,10 @@ import ImageIO
 import UniformTypeIdentifiers
 
 protocol ChatUseCaseProtocol: Sendable {
-    /// Returns a new, empty conversation with the default provider.
+    /// Returns a new, empty conversation with the selected provider.
     func execute() async throws -> ChatViewData.Conversation
+    /// Returns the connection of the selected provider, which may have changed in ProviderSelector.
+    func connection() async throws -> ChatViewData.Connection
     /// Returns the reply of the connection to the last message of `messages`.
     /// Throws `ChatViewData.ReplyFailure` when the model cannot answer.
     func reply(
@@ -34,20 +36,23 @@ struct ChatRequestMessage: ChatMessageProtocol {
 /// model answers: it only holds the connection, and this use case turns it into the provider of the request.
 struct ChatUseCase: ChatUseCaseProtocol {
     private let repository: any ChatRepositoryProtocol
+    private let providersRepository: any ProvidersRepositoryProtocol
 
     /// Receives only the container and resolves what it needs from it.
     /// `ChatDependencies` lives on the main actor, so this init does too.
     @MainActor
     init(dependencies: ChatDependencies) {
         self.repository = dependencies.resolveRepository()
+        self.providersRepository = dependencies.resolveProvidersRepository()
     }
 
     func execute() async throws -> ChatViewData.Conversation {
-        ChatViewData.Conversation(
-            connection: Self.connection(for: Self.defaultProvider),
-            startedAt: Date(),
-            messages: []
-        )
+        try await ChatViewData.Conversation(connection: connection(), startedAt: Date(), messages: [])
+    }
+
+    func connection() async throws -> ChatViewData.Connection {
+        let selected = try await providersRepository.fetch().selected
+        return Self.connection(for: ChatProvider(kind: selected))
     }
 
     func reply(
@@ -81,8 +86,6 @@ struct ChatUseCase: ChatUseCaseProtocol {
 }
 
 private extension ChatUseCase {
-    /// Provider used when the app opens, until the providers screen lets the user choose another one.
-    static let defaultProvider = ChatProvider.appleIntelligence
     /// Longest side of the images kept in the conversation, in pixels.
     static let maxImageSide = 1024
     static let jpegQuality = 0.8

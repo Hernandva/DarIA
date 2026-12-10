@@ -6,13 +6,23 @@ import Foundation
 @MainActor
 final class ChatDependencies {
     private let repository: any ChatRepositoryProtocol
+    private let providersRepository: any ProvidersRepositoryProtocol
 
-    init(repository: any ChatRepositoryProtocol = ChatRepository()) {
+    init(
+        repository: any ChatRepositoryProtocol = ChatRepository(),
+        providersRepository: any ProvidersRepositoryProtocol = ProvidersRepository()
+    ) {
         self.repository = repository
+        self.providersRepository = providersRepository
     }
 
     func resolveRepository() -> any ChatRepositoryProtocol {
         repository
+    }
+
+    /// Where the provider chosen in ProviderSelector is saved.
+    func resolveProvidersRepository() -> any ProvidersRepositoryProtocol {
+        providersRepository
     }
 
     func resolveUseCase() -> any ChatUseCaseProtocol {

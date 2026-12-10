@@ -1,15 +1,18 @@
 import SwiftUI
 
-/// Row with a title, an optional subtitle and an optional chevron. `.localized(_:)` localises the title.
+/// Row with a title, an optional subtitle and an optional chevron, or a checkmark when it is the selected option
+/// of a list. `.localized(_:)` localises the title.
 public struct DSListRow: View, DSLocalizableText {
     public var text: String
     private let subtitle: String?
     private let showsChevron: Bool
+    private let isSelected: Bool
 
-    public init(_ text: String = "", subtitle: String? = nil, showsChevron: Bool = false) {
+    public init(_ text: String = "", subtitle: String? = nil, showsChevron: Bool = false, isSelected: Bool = false) {
         self.text = text
         self.subtitle = subtitle
         self.showsChevron = showsChevron
+        self.isSelected = isSelected
     }
 
     public var body: some View {
@@ -25,6 +28,11 @@ public struct DSListRow: View, DSLocalizableText {
                 }
             }
             Spacer(minLength: 0)
+            if isSelected {
+                Image(systemName: "checkmark")
+                    .foregroundStyle(DSColor.accent)
+                    .accessibilityHidden(true)
+            }
             if showsChevron {
                 Image(systemName: "chevron.right")
                     .foregroundStyle(DSColor.textSecondary)
@@ -40,5 +48,6 @@ public struct DSListRow: View, DSLocalizableText {
     VStack(spacing: 0) {
         DSListRow("Account", subtitle: "Signed in", showsChevron: true)
         DSListRow("Privacy", showsChevron: true)
+        DSListRow("Apple Intelligence", subtitle: "On device", isSelected: true)
     }
 }

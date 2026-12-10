@@ -146,7 +146,8 @@ adds the route to the parent coordinator and updates this file.
 <!-- codegen:feature-registry:start -->
 | Feature | Opened from | Repository |
 |---|---|---|
-| `Chat` | — (root) | `Chat` |
+| `Chat` | — (root) | `Chat`, `Providers` |
+| `ProviderSelector` | Chat | `Providers` |
 <!-- codegen:feature-registry:end -->
 
 ## App map
@@ -157,5 +158,6 @@ Which feature opens which. `A --> B` means feature A can open feature B.
 ```mermaid
 graph TD
     Chat
+    Chat --> ProviderSelector
 ```
 <!-- codegen:app-map:end -->

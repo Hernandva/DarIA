@@ -53,7 +53,10 @@ final class ChatViewModel {
         messages.last { $0.sender == .user }?.id
     }
 
+    /// Loads the conversation the first time. Later, when the screen comes back from ProviderSelector, it only
+    /// updates the connection, so the messages are kept and the next reply comes from the selected provider.
     func load() async {
+        guard viewData.conversation == nil else { return await updateConnection() }
         state = .loading
         do {
             viewData.conversation = try await useCase.execute()
@@ -123,6 +126,11 @@ final class ChatViewModel {
 }
 
 private extension ChatViewModel {
+    func updateConnection() async {
+        guard let connection = try? await useCase.connection() else { return }
+        viewData.conversation?.connection = connection
+    }
+
     func requestReply(
         to conversation: [ChatViewData.Message],
         messageID: UUID,

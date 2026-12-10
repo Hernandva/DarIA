@@ -6,6 +6,7 @@ import SwiftUI
 final class ChatCoordinator: Coordinator {
     /// One case per feature that can be opened from Chat.
     enum Route: Hashable {
+        case providerSelector
         // @codegen:routes
     }
 
@@ -24,6 +25,8 @@ final class ChatCoordinator: Coordinator {
 
     func destination(for route: Route) -> AnyView {
         switch route {
+        case .providerSelector:
+            return AnyView(ProviderSelectorCoordinator().start())
         // @codegen:destinations
         }
     }

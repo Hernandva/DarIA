@@ -35,10 +35,10 @@ Custom fonts named in the tokens must be added to the app bundle (`.ttf`/`.otf`)
 | `DSTextField(_:value:)` | Text input. The first parameter is the placeholder. |
 | `DSToggle(_:isOn:)` | Switch with a label. |
 | `DSSectionHeader(_:)` | Header above a group of rows. |
-| `DSListRow(_:subtitle:showsChevron:)` | Row in a list. |
+| `DSListRow(_:subtitle:showsChevron:isSelected:)` | Row in a list. `isSelected` shows a checkmark on the chosen option of a list. |
 | `DSCard { … }` | Groups content on a surface. |
 | `DSIconButton(systemImage:label:action:)` | Icon-only 44 pt button tinted with `accent`; `label` is its accessibility label. |
-| `DSNavigationTitle(_:subtitle:accessibilityLabel:action:)` | Tappable navigation-bar title with a subtitle and an up-down chevron (opens a picker). |
+| `DSNavigationTitle(_:subtitle:accessibilityLabel:action:)`, `DSNavigationTitle(_:subtitle:accessibilityLabel:value:)` | Tappable navigation-bar title with a subtitle and an up-down chevron (opens a picker). The `value:` form pushes a route, like `NavigationLink(value:)`. |
 | `DSChatBubble(_:role:)` | Chat message. `role`: `.incoming` (assistant, `surface`) or `.outgoing` (user, `accent`). |
 | `DSChatAttachment(image:label:role:)` | Image attached to a message, in its aspect ratio; `label` is its accessibility label. |
 | `DSChatTimestamp(day:time:)` | Centered date stamp above a group of messages. |

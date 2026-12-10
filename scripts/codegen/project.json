@@ -13,6 +13,10 @@
     "Chat": {
       "type": "remote",
       "storage": null
+    },
+    "Providers": {
+      "type": "local",
+      "storage": "keychain"
     }
   }
 }

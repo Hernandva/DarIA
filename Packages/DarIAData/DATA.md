@@ -136,4 +136,5 @@ python3 scripts/codegen/new_repo.py --name <RepositoryName> --type local --stora
 | Repository | Type | Storage | Public API | Folder |
 |---|---|---|---|---|
 | `Chat` | Remote | — | `ChatRepositoryProtocol` | `Sources/DarIAData/Repositories/Chat` |
+| `Providers` | Local | Keychain | `ProvidersRepositoryProtocol` | `Sources/DarIAData/Repositories/Providers` |
 <!-- codegen:repository-registry:end -->

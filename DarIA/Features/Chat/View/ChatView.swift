@@ -104,8 +104,9 @@ private extension ChatView {
             DSNavigationTitle(
                 String(localized: "chat.title"),
                 subtitle: connectionText,
-                accessibilityLabel: connectionAccessibilityText
-            ) {}
+                accessibilityLabel: connectionAccessibilityText,
+                value: ChatCoordinator.Route.providerSelector
+            )
         }
         ToolbarItem(placement: .topBarTrailing) {
             DSIconButton(systemImage: "square.and.pencil") { viewModel.startNewChat() }
