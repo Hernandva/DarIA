@@ -76,7 +76,8 @@ struct ChatUseCase: ChatUseCaseProtocol {
                 sender: .assistant,
                 text: response.text,
                 isDelivered: true,
-                answeredBy: isAutomatic ? Self.connection(for: ChatProvider(kind: kind)) : nil
+                answeredBy: isAutomatic ? Self.connection(for: ChatProvider(kind: kind)) : nil,
+                providerID: kind.rawValue
             )
         } catch let error as ChatRepositoryError {
             throw Self.failure(from: error)
@@ -94,6 +95,38 @@ struct ChatUseCase: ChatUseCaseProtocol {
             throw ChatViewData.ReplyFailure.imageUnreadable
         }
         return jpeg
+    }
+}
+
+extension ChatUseCase {
+    /// Connection of a provider, with the name and badge Chat shows. ChatHistoryUseCase uses it too.
+    static func connection(for provider: ChatProvider) -> ChatViewData.Connection {
+        switch provider.kind {
+        case .appleIntelligence:
+            ChatViewData.Connection(
+                providerID: provider.kind.rawValue,
+                name: "Apple Intelligence",
+                kind: .device,
+                initial: "A",
+                badgeColor: .mahogany
+            )
+        case .gemini:
+            ChatViewData.Connection(
+                providerID: provider.kind.rawValue,
+                name: "Gemini",
+                kind: .cloud,
+                initial: "G",
+                badgeColor: .moss
+            )
+        case .claude:
+            ChatViewData.Connection(
+                providerID: provider.kind.rawValue,
+                name: "Claude",
+                kind: .cloud,
+                initial: "C",
+                badgeColor: .mustard
+            )
+        }
     }
 }
 
@@ -153,35 +186,6 @@ private extension ChatUseCase {
         let options = [kCGImageDestinationLossyCompressionQuality: jpegQuality] as CFDictionary
         CGImageDestinationAddImage(destination, image, options)
         return CGImageDestinationFinalize(destination) ? data as Data : nil
-    }
-
-    static func connection(for provider: ChatProvider) -> ChatViewData.Connection {
-        switch provider.kind {
-        case .appleIntelligence:
-            ChatViewData.Connection(
-                providerID: provider.kind.rawValue,
-                name: "Apple Intelligence",
-                kind: .device,
-                initial: "A",
-                badgeColor: .mahogany
-            )
-        case .gemini:
-            ChatViewData.Connection(
-                providerID: provider.kind.rawValue,
-                name: "Gemini",
-                kind: .cloud,
-                initial: "G",
-                badgeColor: .moss
-            )
-        case .claude:
-            ChatViewData.Connection(
-                providerID: provider.kind.rawValue,
-                name: "Claude",
-                kind: .cloud,
-                initial: "C",
-                badgeColor: .mustard
-            )
-        }
     }
 
     /// Messages of the conversation with text or an image, without failures.

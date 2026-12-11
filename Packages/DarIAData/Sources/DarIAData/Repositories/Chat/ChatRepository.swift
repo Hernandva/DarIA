@@ -9,6 +9,10 @@ public protocol ChatRepositoryProtocol: Sendable {
     /// conversation never leaves the device. Throws `ChatRepositoryError.providerUnavailable` when the model cannot
     /// run, and `missingQuestion` when the last message is not a message of the user.
     func classify(_ messages: [any ChatMessageProtocol]) async throws -> ChatMessageKind
+    /// Describes in a few words what the conversation is about, with the on-device model of Apple Intelligence, so
+    /// the conversation never leaves the device. Throws `ChatRepositoryError.providerUnavailable` when the model
+    /// cannot run, and `missingQuestion` when no message has text.
+    func summarize(_ messages: [any ChatMessageProtocol]) async throws -> String
 }
 
 /// Gets replies from language models. It holds no model code: it forwards each request to the service of its
@@ -17,19 +21,22 @@ public protocol ChatRepositoryProtocol: Sendable {
 public final class ChatRepository: ChatRepositoryProtocol {
     private let services: [ChatProvider.Kind: any ChatProviderService]
     private let classifier: any ChatMessageClassifier
+    private let summarizer: any ChatConversationSummarizer
 
     /// Registers the service of every provider.
     public convenience init() {
         self.init(services: Self.defaultServices)
     }
 
-    /// Lets tests inject their own services and classifier.
+    /// Lets tests inject their own services, classifier and summarizer.
     init(
         services: [ChatProvider.Kind: any ChatProviderService],
-        classifier: any ChatMessageClassifier = AppleMessageClassifier(source: OnDeviceModelSource())
+        classifier: any ChatMessageClassifier = AppleMessageClassifier(source: OnDeviceModelSource()),
+        summarizer: any ChatConversationSummarizer = AppleConversationSummarizer(source: OnDeviceModelSource())
     ) {
         self.services = services
         self.classifier = classifier
+        self.summarizer = summarizer
     }
 
     public func send(_ request: some ChatRequestProtocol) async throws -> any ChatResponseProtocol {
@@ -60,6 +67,25 @@ public final class ChatRepository: ChatRepositoryProtocol {
             return kind
         } catch {
             Self.log.failure("classification failed after \(Self.elapsed(since: start))", error: error)
+            throw error
+        }
+    }
+
+    public func summarize(_ messages: [any ChatMessageProtocol]) async throws -> String {
+        let start = ContinuousClock.now
+        let textMessages = messages
+            .map { message in
+                let text = message.text.trimmingCharacters(in: .whitespacesAndNewlines)
+                return ChatRequestDAO.Message(role: message.role, text: text)
+            }
+            .filter { !$0.text.isEmpty }
+        do {
+            guard !textMessages.isEmpty else { throw ChatRepositoryError.missingQuestion }
+            let summary = try await summarizer.summarize(textMessages)
+            Self.log.success("summarized \(textMessages.count) messages in \(Self.elapsed(since: start))")
+            return summary
+        } catch {
+            Self.log.failure("summary failed after \(Self.elapsed(since: start))", error: error)
             throw error
         }
     }

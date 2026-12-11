@@ -67,6 +67,34 @@ struct ChatRepositoryTests {
         #expect(received.history.count == 2)
     }
 
+    @Test func summarizesTheMessagesWithTextWithItsSummarizer() async throws {
+        let summarizer = SummarizerSpy(summary: "Identifying a plant")
+        let repository = ChatRepository(services: [:], summarizer: summarizer)
+        let messages: [any ChatMessageProtocol] = [
+            ChatMessageStub(role: .user, text: "  What plant is this?  "),
+            ChatMessageStub(role: .assistant, text: " "),
+            ChatMessageStub(role: .assistant, text: "A pothos.")
+        ]
+        let summary = try await repository.summarize(messages)
+        #expect(summary == "Identifying a plant")
+        let received = try #require(await summarizer.received)
+        #expect(received.map(\.text) == ["What plant is this?", "A pothos."])
+    }
+
+    @Test func summarizingAConversationWithoutTextThrowsMissingQuestion() async {
+        let repository = ChatRepository(services: [:], summarizer: SummarizerSpy(summary: "Unused"))
+        await #expect(throws: ChatRepositoryError.missingQuestion) {
+            try await repository.summarize([ChatMessageStub(role: .user, text: " ")])
+        }
+    }
+
+    @Test func summarizerPromptKeepsTheFirstMessages() {
+        let messages = (1...8).map { ChatRequestDAO.Message(role: .user, text: "Message \($0)") }
+        let prompt = AppleConversationSummarizer<OnDeviceModelSource>.prompt(for: messages)
+        #expect(prompt.contains("User: Message 6"))
+        #expect(!prompt.contains("Message 7"))
+    }
+
     @Test func classifierPromptKeepsTheLatestContext() throws {
         let request = try ChatRequestDAO(ChatRequestStub(messages: (1...7).map {
             ChatMessageStub(role: $0.isMultiple(of: 2) ? .assistant : .user, text: "m\($0)")
@@ -184,5 +212,19 @@ struct ChatResponseDAOTests {
         let text = ChatResponseDAO.joiningLineBreaks(in: "Dos cosas:\n- una\n- otra\n\nY ya.")
 
         #expect(text == "Dos cosas:\n- una\n- otra\n\nY ya.")
+    }
+}
+
+private actor SummarizerSpy: ChatConversationSummarizer {
+    private let summary: String
+    private(set) var received: [ChatRequestDAO.Message]?
+
+    init(summary: String) {
+        self.summary = summary
+    }
+
+    func summarize(_ messages: [ChatRequestDAO.Message]) async throws -> String {
+        received = messages
+        return summary
     }
 }

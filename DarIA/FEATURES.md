@@ -146,7 +146,7 @@ adds the route to the parent coordinator and updates this file.
 <!-- codegen:feature-registry:start -->
 | Feature | Opened from | Repository |
 |---|---|---|
-| `Chat` | — (root) | `Chat`, `Providers` |
+| `Chat` | — (root) | `Chat`, `Providers`, `Historic` |
 | `ProviderSelector` | Chat | `Providers` |
 | `Historic` | Chat | `HistoricRepository` |
 <!-- codegen:feature-registry:end -->

@@ -3,8 +3,10 @@ import SwiftData
 
 /// Public API of the Historic local repository. Features depend on this protocol, never on the concrete class.
 public protocol HistoricRepositoryProtocol: Sendable {
-    /// Every stored Historic record, oldest first.
+    /// Every stored conversation, oldest first.
     func fetchAll() async throws -> [any HistoricResponseProtocol]
+    /// The stored conversation with this `id`, or `nil` when there is none.
+    func fetch(id: UUID) async throws -> (any HistoricResponseProtocol)?
     /// Inserts a new record, or replaces the stored one with the same `id`.
     func save(_ request: some HistoricRequestProtocol) async throws
     /// Removes the record with this `id`. Does nothing when there is none.
@@ -28,6 +30,10 @@ public final class HistoricRepository: HistoricRepositoryProtocol {
 
     public func fetchAll() async throws -> [any HistoricResponseProtocol] {
         try await HistoricStore(modelContainer: container).fetchAll()
+    }
+
+    public func fetch(id: UUID) async throws -> (any HistoricResponseProtocol)? {
+        try await HistoricStore(modelContainer: container).fetch(id: id)
     }
 
     public func save(_ request: some HistoricRequestProtocol) async throws {

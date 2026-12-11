@@ -30,10 +30,12 @@ final class HistoricViewModel {
     private(set) var deleteFailed = false
 
     private let useCase: any HistoricUseCaseProtocol
+    private let onSelect: @MainActor (UUID) -> Void
 
     /// Receives only the container and resolves what it needs from it.
     init(dependencies: HistoricDependencies) {
         self.useCase = dependencies.resolveUseCase()
+        self.onSelect = dependencies.resolveSelectionHandler()
     }
 
     var hasConversations: Bool {
@@ -57,6 +59,11 @@ final class HistoricViewModel {
         } catch {
             state = .failed(error.localizedDescription)
         }
+    }
+
+    /// Hands the conversation to the screen that opened Historic, which shows it when Historic closes.
+    func open(_ conversation: HistoricViewData.Conversation) {
+        onSelect(conversation.id)
     }
 
     func toggleEditing() {

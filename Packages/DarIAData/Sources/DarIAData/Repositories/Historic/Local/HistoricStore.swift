@@ -9,6 +9,12 @@ actor HistoricStore {
         return try modelContext.fetch(descriptor).map(HistoricResponseDAO.init)
     }
 
+    func fetch(id: UUID) throws -> HistoricResponseDAO? {
+        var descriptor = FetchDescriptor<HistoricEntity>(predicate: #Predicate { $0.id == id })
+        descriptor.fetchLimit = 1
+        return try modelContext.fetch(descriptor).first.map(HistoricResponseDAO.init)
+    }
+
     /// Inserts the record, or replaces the stored one with the same `id` (it is a unique attribute).
     func insert(_ request: HistoricRequestDAO) throws {
         modelContext.insert(HistoricEntity(request))

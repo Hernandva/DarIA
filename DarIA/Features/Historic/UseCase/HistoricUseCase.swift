@@ -41,12 +41,16 @@ private extension HistoricUseCase {
         let color: HistoricViewData.BadgeColor
     }
 
+    /// The description of the conversation as its title, and its last message under it, with the provider that
+    /// answered last.
     static func conversation(from response: any HistoricResponseProtocol, now: Date) -> HistoricViewData.Conversation {
-        let provider = provider(for: response.providerID)
+        let providerID = response.messages.last { $0.role == .assistant }?.providerID ?? ""
+        let provider = provider(for: providerID)
+        let title = response.summary.isEmpty ? response.messages.first?.text ?? "" : response.summary
         return HistoricViewData.Conversation(
             id: response.id,
-            title: response.title,
-            snippet: response.snippet,
+            title: title,
+            snippet: response.messages.last?.text ?? "",
             providerName: provider.name,
             initial: provider.initial,
             badgeColor: provider.color,

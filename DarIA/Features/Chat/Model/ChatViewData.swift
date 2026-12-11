@@ -80,12 +80,19 @@ struct ChatViewData: Equatable, Sendable {
         var isDelivered: Bool
         /// Set when the assistant could not answer: the message shows the failure instead of `text`.
         var failure: ReplyFailure?
-        /// Provider the use case chose for this reply, when the connection is automatic.
+        /// Provider shown under this reply: the one the use case chose when the connection is automatic, or the one
+        /// that wrote it in a reopened conversation, when it is not the current connection.
         var answeredBy: Connection?
+        /// Raw value of the provider that wrote this reply, saved with the conversation. `nil` for the user.
+        var providerID: String?
+        /// When the message was written.
+        var date = Date()
     }
 
     /// Conversation returned by `ChatUseCase`.
     struct Conversation: Equatable, Sendable {
+        /// Identifier the conversation is saved with in the history. A new chat gets a new one.
+        var id = UUID()
         var connection: Connection
         var startedAt: Date
         var messages: [Message]

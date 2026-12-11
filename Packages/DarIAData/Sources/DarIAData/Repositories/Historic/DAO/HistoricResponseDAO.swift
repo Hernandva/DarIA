@@ -4,16 +4,18 @@ import Foundation
 /// the app only sees HistoricResponseProtocol.
 struct HistoricResponseDAO: Sendable, HistoricResponseProtocol {
     let id: UUID
-    let title: String
-    let snippet: String
-    let providerID: String
+    let summary: String
     let updatedAt: Date
+    let storedMessages: [HistoricMessageDAO]
+
+    var messages: [any HistoricMessageProtocol] {
+        storedMessages
+    }
 
     init(_ entity: HistoricEntity) {
         id = entity.id
-        title = entity.title
-        snippet = entity.snippet
-        providerID = entity.providerID
+        summary = entity.summary
         updatedAt = entity.updatedAt
+        storedMessages = HistoricMessageDAO.decoded(entity.messagesData)
     }
 }

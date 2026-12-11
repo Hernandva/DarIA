@@ -24,12 +24,19 @@ final class ChatViewModel {
     private(set) var isReplying = false
     /// Request of the reply in progress. Starting a new chat cancels it.
     private(set) var replyTask: Task<Void, Never>?
+    /// Last save of the conversation in the history. Each save waits for the one before, so an older copy of the
+    /// conversation never replaces a newer one.
+    private(set) var saveTask: Task<Void, Never>?
 
     private let useCase: any ChatUseCaseProtocol
+    private let historyUseCase: any ChatHistoryUseCaseProtocol
+    private let selection: ChatConversationSelection
 
     /// Receives only the container and resolves what it needs from it.
     init(dependencies: ChatDependencies) {
         self.useCase = dependencies.resolveUseCase()
+        self.historyUseCase = dependencies.resolveHistoryUseCase()
+        self.selection = dependencies.resolveConversationSelection()
     }
 
     var messages: [ChatViewData.Message] {
@@ -55,7 +62,11 @@ final class ChatViewModel {
 
     /// Loads the conversation the first time. Later, when the screen comes back from ProviderSelector, it only
     /// updates the connection, so the messages are kept and the next reply comes from the selected provider.
+    /// When it comes back from Historic with a conversation picked, it opens that conversation.
     func load() async {
+        if let id = selection.take() {
+            return await openConversation(id)
+        }
         guard viewData.conversation == nil else { return await updateConnection() }
         state = .loading
         do {
@@ -105,15 +116,12 @@ final class ChatViewModel {
         replyTask = Task { await self.requestReply(to: conversation, messageID: message.id, connection: connection) }
     }
 
+    /// Clears the screen and starts a conversation with a new identifier. The one on screen stays in the history.
     func startNewChat() {
-        replyTask?.cancel()
-        replyTask = nil
-        isReplying = false
+        stopReply()
+        viewData.conversation?.id = UUID()
         viewData.conversation?.messages.removeAll()
         viewData.conversation?.startedAt = Date()
-        draft = ""
-        draftImage = nil
-        attachmentFailure = nil
     }
 
     /// Whether the message starts a new group of the same sender, which is separated from the one before.
@@ -125,6 +133,42 @@ final class ChatViewModel {
 }
 
 private extension ChatViewModel {
+    /// Cancels the reply in progress and clears the composer.
+    func stopReply() {
+        replyTask?.cancel()
+        replyTask = nil
+        isReplying = false
+        draft = ""
+        draftImage = nil
+        attachmentFailure = nil
+    }
+
+    /// Replaces the conversation on screen with the saved one, to go on with the current connection.
+    func openConversation(_ id: UUID) async {
+        do {
+            let connection = try await useCase.connection()
+            guard let conversation = try await historyUseCase.conversation(id: id, connection: connection) else {
+                return await load()
+            }
+            stopReply()
+            viewData.conversation = conversation
+            state = .loaded
+        } catch {
+            state = .failed(error.localizedDescription)
+        }
+    }
+
+    /// Saves the conversation as it is now in the history, after the saves started before.
+    func saveConversation() {
+        guard let conversation = viewData.conversation else { return }
+        let previous = saveTask
+        let historyUseCase = historyUseCase
+        saveTask = Task {
+            await previous?.value
+            try? await historyUseCase.save(conversation)
+        }
+    }
+
     func updateConnection() async {
         guard let connection = try? await useCase.connection() else { return }
         viewData.conversation?.connection = connection
@@ -150,6 +194,7 @@ private extension ChatViewModel {
         viewData.conversation?.messages.append(reply)
         isReplying = false
         replyTask = nil
+        saveConversation()
     }
 
     func markDelivered(_ messageID: UUID) {

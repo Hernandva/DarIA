@@ -29,7 +29,9 @@ final class ChatCoordinator: Coordinator {
         case .providerSelector:
             return AnyView(ProviderSelectorCoordinator().start())
         case .historic:
-            return AnyView(HistoricCoordinator().start())
+            let selection = dependencies.resolveConversationSelection()
+            let historic = HistoricDependencies(onSelect: { selection.select($0) })
+            return AnyView(HistoricCoordinator(dependencies: historic).start())
         // @codegen:destinations
         }
     }

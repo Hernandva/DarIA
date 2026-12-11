@@ -3,6 +3,7 @@ import SwiftUI
 
 struct HistoricView: View {
     @State private var viewModel: HistoricViewModel
+    @Environment(\.dismiss) private var dismiss
 
     /// Receives only the container and resolves the view model from it.
     init(dependencies: HistoricDependencies) {
@@ -72,7 +73,8 @@ private extension HistoricView {
             if viewModel.isEditing {
                 row.deleteButton(String(localized: "historic.delete")) { delete(conversation) }
             } else {
-                row
+                Button { open(conversation) } label: { row }
+                    .buttonStyle(.plain)
             }
         }
         .contextMenu {
@@ -80,6 +82,12 @@ private extension HistoricView {
                 delete(conversation)
             }
         }
+    }
+
+    /// Goes back to Chat, which opens the conversation.
+    func open(_ conversation: HistoricViewData.Conversation) {
+        viewModel.open(conversation)
+        dismiss()
     }
 
     func delete(_ conversation: HistoricViewData.Conversation) {

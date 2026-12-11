@@ -4,16 +4,14 @@ import Foundation
 /// It carries the data into HistoricStore, which turns it into a HistoricEntity.
 struct HistoricRequestDAO: Sendable {
     let id: UUID
-    let title: String
-    let snippet: String
-    let providerID: String
+    let summary: String
     let updatedAt: Date
+    let messages: [HistoricMessageDAO]
 
     init(_ request: some HistoricRequestProtocol) {
         id = request.id
-        title = request.title
-        snippet = request.snippet
-        providerID = request.providerID
+        summary = request.summary
         updatedAt = request.updatedAt
+        messages = request.messages.map(HistoricMessageDAO.init)
     }
 }
