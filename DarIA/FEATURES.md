@@ -148,6 +148,7 @@ adds the route to the parent coordinator and updates this file.
 |---|---|---|
 | `Chat` | — (root) | `Chat`, `Providers` |
 | `ProviderSelector` | Chat | `Providers` |
+| `Historic` | Chat | `HistoricRepository` |
 <!-- codegen:feature-registry:end -->
 
 ## App map
@@ -159,5 +160,6 @@ Which feature opens which. `A --> B` means feature A can open feature B.
 graph TD
     Chat
     Chat --> ProviderSelector
+    Chat --> Historic
 ```
 <!-- codegen:app-map:end -->

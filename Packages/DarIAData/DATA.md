@@ -137,4 +137,5 @@ python3 scripts/codegen/new_repo.py --name <RepositoryName> --type local --stora
 |---|---|---|---|---|
 | `Chat` | Remote | — | `ChatRepositoryProtocol` | `Sources/DarIAData/Repositories/Chat` |
 | `Providers` | Local | Keychain | `ProvidersRepositoryProtocol` | `Sources/DarIAData/Repositories/Providers` |
+| `Historic` | Local | SwiftData | `HistoricRepositoryProtocol` | `Sources/DarIAData/Repositories/Historic` |
 <!-- codegen:repository-registry:end -->

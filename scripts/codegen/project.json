@@ -17,6 +17,10 @@
     "Providers": {
       "type": "local",
       "storage": "keychain"
+    },
+    "Historic": {
+      "type": "local",
+      "storage": "swiftdata"
     }
   }
 }

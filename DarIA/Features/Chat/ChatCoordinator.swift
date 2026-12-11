@@ -7,6 +7,7 @@ final class ChatCoordinator: Coordinator {
     /// One case per feature that can be opened from Chat.
     enum Route: Hashable {
         case providerSelector
+        case historic
         // @codegen:routes
     }
 
@@ -27,6 +28,8 @@ final class ChatCoordinator: Coordinator {
         switch route {
         case .providerSelector:
             return AnyView(ProviderSelectorCoordinator().start())
+        case .historic:
+            return AnyView(HistoricCoordinator().start())
         // @codegen:destinations
         }
     }

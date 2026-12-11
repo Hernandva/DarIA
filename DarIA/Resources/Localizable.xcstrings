@@ -562,6 +562,17 @@
         }
       }
     },
+    "historic.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Historic"
+          }
+        }
+      }
+    },
     "providerSelector.addMachine" : {
       "extractionState" : "manual",
       "localizations" : {
