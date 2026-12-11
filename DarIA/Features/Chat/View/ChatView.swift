@@ -6,6 +6,7 @@ struct ChatView: View {
     @State private var viewModel: ChatViewModel
     @State private var isPickingPhoto = false
     @State private var pickedPhoto: PhotosPickerItem?
+    @State private var isComposerFocused = false
 
     /// Receives only the container and resolves the view model from it.
     init(dependencies: ChatDependencies) {
@@ -26,6 +27,7 @@ struct ChatView: View {
                 )
                 .attachment(draftAttachment)
                 .accessory(providerPicker)
+                .focus($isComposerFocused)
             }
             .photosPicker(isPresented: $isPickingPhoto, selection: $pickedPhoto, matching: .images)
             .task(id: pickedPhoto) { await loadPickedPhoto() }
@@ -101,6 +103,8 @@ private extension ChatView {
         ToolbarItem(placement: .topBarLeading) {
             DSIconButton(systemImage: "line.3.horizontal", value: ChatCoordinator.Route.historic)
                 .localized("chat.history")
+                // Closes the keyboard before Historic opens, so it does not stay up over the history.
+                .simultaneousGesture(TapGesture().onEnded { isComposerFocused = false })
         }
         .sharedBackgroundVisibility(.hidden)
         ToolbarItem(placement: .principal) {

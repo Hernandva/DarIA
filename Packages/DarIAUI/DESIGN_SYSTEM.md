@@ -51,7 +51,7 @@ Custom fonts named in the tokens must be added to the app bundle (`.ttf`/`.otf`)
 | `DSChatStatus(_:role:)` | Status under a message, on its side: «Delivered» under the user's last message (`.outgoing`, the default), or who answered under a reply (`.incoming`). |
 | `DSChatTypingIndicator(_:)` | Incoming bubble with pulsing dots while the assistant writes; the text is its accessibility label. |
 | `DSChatNotice(_:)` | Centered notice in a conversation, such as an error of the model. |
-| `DSChatComposer(message:texts:isSendEnabled:onAttach:onSend:)` | Chat bottom bar: attach button and growing message field with send. `.attachment(_:)` shows an image waiting to be sent, with a button to remove it; `.accessory(_:)` adds a control to the right of the field, such as a `DSBadgePicker`. |
+| `DSChatComposer(message:texts:isSendEnabled:onAttach:onSend:)` | Chat bottom bar: attach button and growing message field with send. `.attachment(_:)` shows an image waiting to be sent, with a button to remove it; `.accessory(_:)` adds a control to the right of the field, such as a `DSBadgePicker`. `.focus(_:)` shares the focus of the field, so a control outside the bar can close the keyboard before it opens another screen. |
 | `DSBadgePicker(_:accessibilityLabel:action:)`, `DSBadgePicker(_:accessibilityLabel:value:)` | Shows only the `DSBadge` of the current choice of a picker (the provider of a chat) in a 44 pt tap area. The `value:` form pushes a route. |
 
 New components go in `Sources/DarIAUI/Components/`, use only tokens, are `public` and include a `#Preview`. A component that shows a single text conforms to `DSLocalizableText`; components with several texts take them already localised.

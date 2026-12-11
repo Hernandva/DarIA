@@ -39,6 +39,8 @@ public struct DSChatComposer: View {
     private let onSend: @MainActor () -> Void
     private var attachment: DSChatComposerAttachment?
     private var accessory: AnyView?
+    /// Focus of the message field shared with the owner, set with `.focus(_:)`.
+    private var focusBinding: Binding<Bool>?
     /// Changes after each send to rebuild the text field (see `send()`).
     @State private var fieldGeneration = 0
     @FocusState private var isFieldFocused: Bool
@@ -79,6 +81,25 @@ public struct DSChatComposer: View {
         }
         // Same for any other way of leaving the screen, such as a link in the conversation.
         .onDisappear { isFieldFocused = false }
+        .onChange(of: isFieldFocused) { _, isFocused in
+            if focusBinding?.wrappedValue != isFocused {
+                focusBinding?.wrappedValue = isFocused
+            }
+        }
+        .onChange(of: focusBinding?.wrappedValue) { _, isFocused in
+            if let isFocused, isFocused != isFieldFocused {
+                isFieldFocused = isFocused
+            }
+        }
+    }
+
+    /// Returns a copy whose message field focus follows `isFocused` both ways. Set it to `false` before a control
+    /// outside the bar opens another screen, such as a toolbar button: leaving with the field focused brings the
+    /// keyboard back on return without moving the bar above it.
+    public func focus(_ isFocused: Binding<Bool>) -> Self {
+        var copy = self
+        copy.focusBinding = isFocused
+        return copy
     }
 
     /// Returns a copy that shows `attachment` inside the field, or no image when it is `nil`.
