@@ -99,8 +99,8 @@ private extension ChatView {
     @ToolbarContentBuilder
     var toolbar: some ToolbarContent {
         ToolbarItem(placement: .topBarLeading) {
-            DSIconButton(systemImage: "line.3.horizontal") {}
-                .localized("chat.menu")
+            DSIconButton(systemImage: "line.3.horizontal", value: ChatCoordinator.Route.historic)
+                .localized("chat.history")
         }
         .sharedBackgroundVisibility(.hidden)
         ToolbarItem(placement: .principal) {

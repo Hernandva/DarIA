@@ -5,8 +5,10 @@ import SwiftData
 public protocol HistoricRepositoryProtocol: Sendable {
     /// Every stored Historic record, oldest first.
     func fetchAll() async throws -> [any HistoricResponseProtocol]
-    /// Inserts a new record.
+    /// Inserts a new record, or replaces the stored one with the same `id`.
     func save(_ request: some HistoricRequestProtocol) async throws
+    /// Removes the record with this `id`. Does nothing when there is none.
+    func delete(id: UUID) async throws
     /// Removes every record.
     func deleteAll() async throws
 }
@@ -30,6 +32,10 @@ public final class HistoricRepository: HistoricRepositoryProtocol {
 
     public func save(_ request: some HistoricRequestProtocol) async throws {
         try await HistoricStore(modelContainer: container).insert(HistoricRequestDAO(request))
+    }
+
+    public func delete(id: UUID) async throws {
+        try await HistoricStore(modelContainer: container).delete(id: id)
     }
 
     public func deleteAll() async throws {

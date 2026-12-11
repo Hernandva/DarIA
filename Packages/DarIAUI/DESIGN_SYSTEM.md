@@ -41,7 +41,9 @@ Custom fonts named in the tokens must be added to the app bundle (`.ttf`/`.otf`)
 | `DSBadge(_:tint:)`, `DSBadge(systemImage:tint:)` | Square identity badge with an initial, or an SF Symbol for a choice that is not one provider («Automatic»). `tint`: `.mustard`, `.cobalt`, `.moss`, `.mahogany`. |
 | `DSCard { … }` | Groups content on a surface. |
 | `DSBarButton(_:action:)` | Text button of a navigation bar («Save»), tinted with `accent`; secondary when disabled. |
-| `DSIconButton(systemImage:label:action:)` | Icon-only 44 pt button tinted with `accent`; `label` is its accessibility label. |
+| `DSIconButton(systemImage:label:action:)`, `DSIconButton(systemImage:label:value:)` | Icon-only 44 pt button tinted with `accent`; `label` is its accessibility label. The `value:` form pushes a route. |
+| `DSSearchField(_:query:)` | Search field of a list: magnifying glass and field on a quiet fill, with a button to clear it. The first parameter is the placeholder. |
+| `DSConversationRow(title:snippet:badge:time:detail:)` | Row of a past conversation: badge, title and last message, and when and who at the end. `.deleteButton(_:action:)` shows a destructive button at its end, as while a list is edited. Use it in a `DSListGroup` with `.badge`. |
 | `DSNavigationTitle(_:subtitle:accessibilityLabel:action:)`, `DSNavigationTitle(_:subtitle:accessibilityLabel:value:)` | Tappable navigation-bar title with a subtitle and an up-down chevron (opens a picker). The `value:` form pushes a route, like `NavigationLink(value:)`. |
 | `DSChatBubble(_:role:)` | Chat message. `role`: `.incoming` (assistant, `surface`) or `.outgoing` (user, `accent`). |
 | `DSChatAttachment(image:label:role:)` | Image attached to a message, in its aspect ratio; `label` is its accessibility label. |

@@ -3,10 +3,36 @@ import Foundation
 /// Display-ready data of Historic. The view model owns it as a variable and adds each use case result
 /// to its own field, so a new result never erases the rest of the data.
 struct HistoricViewData: Equatable, Sendable {
-    /// Data returned by `HistoricUseCase`. Rename it after what it holds and add one type and one field
-    /// per use case, with the properties the view needs.
-    struct Content: Equatable, Sendable {}
+    /// Identity color of the badge of the provider that answered, the same one Chat shows.
+    enum BadgeColor: Equatable, Sendable {
+        case mustard
+        case cobalt
+        case moss
+        case mahogany
+    }
 
-    /// Result of `HistoricUseCase`, or `nil` until it loads.
-    var content: Content?
+    /// Group of the history a conversation falls in, from when it was last written. In display order.
+    enum Period: CaseIterable, Equatable, Sendable {
+        case today
+        case yesterday
+        case thisWeek
+        case earlier
+    }
+
+    /// One past conversation.
+    struct Conversation: Identifiable, Equatable, Sendable {
+        let id: UUID
+        var title: String
+        /// Last message of the conversation.
+        var snippet: String
+        /// Name of the provider that answered last.
+        var providerName: String
+        var initial: String
+        var badgeColor: BadgeColor
+        var updatedAt: Date
+        var period: Period
+    }
+
+    /// Result of `HistoricUseCase.execute()`, most recent first, or `nil` until it loads.
+    var conversations: [Conversation]?
 }
